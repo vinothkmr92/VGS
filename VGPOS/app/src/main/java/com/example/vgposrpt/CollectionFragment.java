@@ -28,6 +28,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 
@@ -120,6 +124,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                     });
                 }
             });
+            new LoadCustomers().execute();
         }
         catch (Exception e){
             showCustomDialog("Error",e.getMessage());
@@ -243,6 +248,279 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 error = "Exceptions"+ex.getMessage();
             }
             return outAmt;
+        }
+    }
+    public class LoadCustomers extends AsyncTask<String,String,String>
+    {
+        String z = "";
+        Boolean isSuccess = false;
+        private final ProgressDialog _dialog = new ProgressDialog(getContext(),R.style.CustomProgressStyle);
+
+        @Override
+        protected void onPreExecute() {
+            _dialog.setCanceledOnTouchOutside(false);
+            _dialog.setCancelable(false);
+            _dialog.setMessage("Connecting to Server..");
+            _dialog.show();
+            super.onPreExecute();
+        }
+
+        @Override
+        protected void onPostExecute(String r) {
+            if(_dialog.isShowing()){
+                _dialog.hide();
+            }
+            searchCustomer.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    // Initialize dialog
+                    dialog=new Dialog(CollectionFragment.getInstance().getContext());
+
+                    // set custom dialog
+                    dialog.setContentView(R.layout.dialog_searchable_spinner);
+
+                    // set custom height and width
+                    dialog.getWindow().setLayout(ViewGroup.LayoutParams.FILL_PARENT,ViewGroup.LayoutParams.FILL_PARENT);
+
+                    // set transparent background
+                    dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+
+                    // show dialog
+                    dialog.show();
+
+                    // Initialize and assign variable
+                    EditText editText=dialog.findViewById(R.id.edit_text);
+                    ListView listView=dialog.findViewById(R.id.list_view);
+
+                    // Initialize array adapter
+                    ArrayAdapter<Customer> adapter=new ArrayAdapter<>(CollectionFragment.getInstance().getContext(), android.R.layout.simple_list_item_1,CommonUtil.customers);
+
+                    // set adapter
+                    listView.setAdapter(adapter);
+                    editText.addTextChangedListener(new TextWatcher() {
+                        @Override
+                        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+                        }
+
+                        @Override
+                        public void onTextChanged(CharSequence s, int start, int before, int count) {
+                            adapter.getFilter().filter(s);
+                        }
+
+                        @Override
+                        public void afterTextChanged(Editable s) {
+
+                        }
+                    });
+
+                    listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+                        @Override
+                        public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                            // when item selected from list
+                            // set selected item on textView
+                            searchCustomer.setText(adapter.getItem(position).toString());
+                            String member = searchCustomer.getText().toString();
+                            if(!member.isEmpty()){
+                                String[] mc = member.split("-");
+                                int mid = GetMemberID(mc[0],mc[1]);
+                                new GetOutStandingAmt().execute(mid);
+                            }
+                            // Dismiss dialog
+                            dialog.dismiss();
+                        }
+                    });
+                }
+            });
+            //LoadHome();
+        }
+
+        @Override
+        protected String doInBackground(String... params) {
+            try {
+                ConnectionClass connectionClass = new ConnectionClass(CommonUtil.SQL_SERVER,CommonUtil.DB,CommonUtil.USERNAME,CommonUtil.PASSWORD);
+                Connection con = connectionClass.CONN();
+                if (con == null) {
+                    z = "Error in connection with SQL server";
+                } else {
+                    Statement stmt = con.createStatement();
+                    String customerQuery = "SELECT FIRSTNAME,MOBILE_NUMBER,MEMBER_ID FROM MEMBERS";
+                    ResultSet cq = stmt.executeQuery(customerQuery);
+                    ArrayList<Customer> customers = new ArrayList<>();
+                    while (cq.next()){
+                        Customer customer = new Customer();
+                        customer.MemberID = cq.getInt("MEMBER_ID");
+                        customer.MemberName = cq.getString("FIRSTNAME");
+                        customer.MobileNumber = cq.getString("MOBILE_NUMBER");
+                        customers.add(customer);
+                    }
+                    CommonUtil.customers = customers;
+                    cq.close();
+                    isSuccess = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                isSuccess = false;
+                z = "Exceptions";
+            }
+            return z;
+        }
+    }
+    public class MakePayment extends AsyncTask<MemberPayment,String,String>
+    {
+        String z = "";
+        Boolean isSuccess = false;
+        private final ProgressDialog _dialog = new ProgressDialog(getContext(),R.style.CustomProgressStyle);
+        ConnectionClass connectionClass = null;
+        Connection con = null;
+        @Override
+        protected void onPreExecute() {
+            connectionClass = new ConnectionClass(CommonUtil.SQL_SERVER,CommonUtil.DB,CommonUtil.USERNAME,CommonUtil.PASSWORD);
+            con = connectionClass.CONN();
+            _dialog.setCanceledOnTouchOutside(false);
+            _dialog.setCancelable(false);
+            _dialog.setMessage("Connecting to Server..");
+            _dialog.show();
+            super.onPreExecute();
+        }
+
+        @Override
+        protected void onPostExecute(String r) {
+            if(_dialog.isShowing()){
+                _dialog.hide();
+            }
+
+            //LoadHome();
+        }
+
+        private List<PendingSaleDetails> GetPendingSale(Integer memID,Integer branchCode){
+            List<PendingSaleDetails> pendingSales = new ArrayList<>();
+            try{
+                Statement stmt = con.createStatement();
+                String customerQuery = "SELECT BRANCH_CODE,BILL_NO,BILL_DATE,Counter_ID,(ROUND((BILL_AMMOUNT-(Bill_Ammount*(Discount/100))),0) - (CASH_RECEIVED+CARD_RECEIVED+POINTS_AMOUNT+SaleReturn_Amount+Coupon_Received)) AS PENDING_AMT FROM SALE  WHERE BILL_STATUS='CLOSE' AND MEMBER_ID="+memID+" AND (ROUND((BILL_AMMOUNT-(Bill_Ammount*(Discount/100))),0) - (CASH_RECEIVED+CARD_RECEIVED+POINTS_AMOUNT+SaleReturn_Amount+Coupon_Received)) > 0 AND BRANCH_CODE="+branchCode+"  ORDER BY BILL_DATE";
+                ResultSet cq = stmt.executeQuery(customerQuery);
+                while (cq.next()){
+                    PendingSaleDetails psd = new PendingSaleDetails();
+                    psd.BranchCode = cq.getInt(0);
+                    psd.Bill_No = cq.getInt(1);
+                    psd.Bill_Date = cq.getDate(2);
+                    psd.Counter_ID = cq.getString(3);
+                    psd.Pending_Amt = cq.getDouble(4);
+                    pendingSales.add(psd);
+                }
+            }
+            catch (Exception ex){
+                isSuccess = false;
+                z = "Exceptions"+ex.getMessage();
+            }
+            return  pendingSales;
+        }
+        private Integer GetLastPaymentID(){
+            Integer paymentID=0;
+            try{
+                Statement stmt = con.createStatement();
+                String query = "SELECT MAX(PAYMENT_ID) FROM Members_PaymentDetails";
+                ResultSet rs = stmt.executeQuery(query);
+                while (rs.next()){
+                    paymentID = rs.getInt(0);
+                }
+            }
+            catch (Exception ex){
+                isSuccess = false;
+                z = "Exceptions"+ex.getMessage();
+            }
+            return paymentID++;
+        }
+        private void UpdateSalePayment(int BillNo, Date billDate,String counterID,double cashAmt,double cardAmt,double upiAmt,int memID,int branchCode){
+            try{
+                Statement stm = con.createStatement();
+                SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+                String formattedDate = formatter.format(billDate);
+                String query = "UPDATE SALE SET COUPON_RECEIVED=COUPON_RECEIVED+"+upiAmt+",BILL_STATUS='CLOSE',CASH_RECEIVED=CASH_RECEIVED+"+cashAmt+",CARD_RECEIVED=CARD_RECEIVED+"+cardAmt+" WHERE BRANCH_CODE="+branchCode+" AND BILL_NO="+BillNo+" AND CAST(BILL_DATE AS DATE)='"+formattedDate+"' AND COUNTER_ID='"+counterID+"' AND MEMBER_ID="+memID;
+                stm.execute(query);
+            }
+            catch (Exception ex){
+                isSuccess = false;
+                z = "Exceptions"+ex.getMessage();
+            }
+        }
+        private boolean UpdateMemberPayment(MemberPayment mp){
+            boolean updated = false;
+            try{
+                Statement stmt = con.createStatement();
+                SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+                String billDate = formatter.format(mp.BillDate);
+                String query = "INSERT INTO MEMBERS_PAYMENTDETAILS (PAYMENT_ID,BILL_NO,BILL_DATE,COUNTER_ID,MEMBER_ID,PAYMENT_DATE,AMOUNT,PAYMENT_MODE,RECEIVED_BY,UPDATED_USER,BRANCH_CODE) VALUES ("+mp.PaymentID+","+mp.BillNo+",'"+billDate+"','"+mp.CounterID+"',"+mp.MemberID+",GETDATE(),"+mp.AmountPaid+",'"+mp.PaymentMode+",'"+mp.ReceivedBy+"','"+mp.ReceivedBy+"',"+mp.BranchCode+")";
+                updated = stmt.execute(query);
+                if(updated){
+                    double cashAmt = 0;
+                    double cardAmt = 0;
+                    double upiAmt = 0;
+                    switch (mp.PaymentMode){
+                        case "CASH":
+                            cashAmt = mp.AmountPaid;
+                            break;
+                        case "CARD":
+                            cardAmt = mp.AmountPaid;
+                            break;
+                        case "UPI":
+                            upiAmt = mp.AmountPaid;
+                            break;
+                    }
+                    UpdateSalePayment(mp.BillNo,mp.BillDate,mp.CounterID,cashAmt,cardAmt,upiAmt,mp.MemberID,mp.BranchCode);
+                }
+            }
+            catch (Exception ex){
+                isSuccess = false;
+                z = "Exceptions"+ex.getMessage();
+            }
+            return updated;
+        }
+        @Override
+        protected String doInBackground(MemberPayment... params) {
+            try {
+
+                if (con == null) {
+                    z = "Error in connection with SQL server";
+                } else {
+                    MemberPayment mp = params[0];
+                    List<PendingSaleDetails> psdList = GetPendingSale(mp.MemberID,mp.BranchCode);
+                    double currentExcesAmt = mp.AmountPaid;
+                    for(int i=0;i<psdList.size();i++){
+                        PendingSaleDetails psd = psdList.get(i);
+                        if(currentExcesAmt>0){
+                            double amtPaying = currentExcesAmt>psd.Pending_Amt ? psd.Pending_Amt:currentExcesAmt;
+                            currentExcesAmt-=amtPaying;
+                            MemberPayment m = new MemberPayment();
+                            m.MemberID = mp.MemberID;
+                            m.PaymentMode = mp.PaymentMode;
+                            m.PaymentID = GetLastPaymentID();
+                            m.BranchCode = psd.BranchCode;
+                            m.ReceivedBy = CommonUtil.loggedinUser;
+                            m.AmountPaid = amtPaying;
+                            m.CounterID = psd.Counter_ID;
+                            m.BillNo = psd.Bill_No;
+                            m.BillDate = psd.Bill_Date;
+                            isSuccess = UpdateMemberPayment(m);
+                            if(!isSuccess){
+                                z = "Some issue in updating payment details. please contact software support.";
+                                break;
+                            }
+                        }
+                        else {
+                            break;
+                        }
+                    }
+                    isSuccess = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                isSuccess = false;
+                z = "Exceptions"+ex.getMessage();
+            }
+            return z;
         }
     }
 }

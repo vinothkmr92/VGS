@@ -50,6 +50,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 
 public class QuickSaleFragment extends Fragment implements View.OnClickListener {
@@ -275,6 +276,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                 }
             });
             new GetBillNo().execute();
+            new LoadCustomers().execute();
             prIDEditText.requestFocus();
             WindowCompat.getInsetsController(getActivity().getWindow(), prIDEditText).show(WindowInsetsCompat.Type.ime());
         }
@@ -975,6 +977,119 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                 error = "Exceptions"+ex.getMessage();
             }
             return billNo;
+        }
+    }
+    public class LoadCustomers extends AsyncTask<String,String,String>
+    {
+        String z = "";
+        Boolean isSuccess = false;
+        private final ProgressDialog _dialog = new ProgressDialog(getContext(),R.style.CustomProgressStyle);
+
+        @Override
+        protected void onPreExecute() {
+            _dialog.setCanceledOnTouchOutside(false);
+            _dialog.setCancelable(false);
+            _dialog.setMessage("Connecting to Server..");
+            _dialog.show();
+            super.onPreExecute();
+        }
+
+        @Override
+        protected void onPostExecute(String r) {
+            if(_dialog.isShowing()){
+                _dialog.hide();
+            }
+            searchCustomer.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    // Initialize dialog
+                    dialog=new Dialog(QuickSaleFragment.getInstance().getContext());
+
+                    // set custom dialog
+                    dialog.setContentView(R.layout.dialog_searchable_spinner);
+
+                    // set custom height and width
+                    dialog.getWindow().setLayout(ViewGroup.LayoutParams.FILL_PARENT,ViewGroup.LayoutParams.FILL_PARENT);
+
+                    // set transparent background
+                    dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+
+                    // show dialog
+                    dialog.show();
+
+                    // Initialize and assign variable
+                    EditText editText=dialog.findViewById(R.id.edit_text);
+                    ListView listView=dialog.findViewById(R.id.list_view);
+
+                    // Initialize array adapter
+                    ArrayAdapter<Customer> adapter=new ArrayAdapter<>(QuickSaleFragment.getInstance().getContext(), android.R.layout.simple_list_item_1,CommonUtil.customers);
+
+                    // set adapter
+                    listView.setAdapter(adapter);
+                    editText.addTextChangedListener(new TextWatcher() {
+                        @Override
+                        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+                        }
+
+                        @Override
+                        public void onTextChanged(CharSequence s, int start, int before, int count) {
+                            adapter.getFilter().filter(s);
+                        }
+
+                        @Override
+                        public void afterTextChanged(Editable s) {
+
+                        }
+                    });
+
+                    listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+                        @Override
+                        public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                            // when item selected from list
+                            // set selected item on textView
+                            searchCustomer.setText(adapter.getItem(position).toString());
+
+                            // Dismiss dialog
+                            dialog.dismiss();
+                        }
+                    });
+                }
+            });
+            prIDEditText.requestFocus();
+            //LoadHome();
+        }
+
+        @Override
+        protected String doInBackground(String... params) {
+            try {
+                ConnectionClass connectionClass = new ConnectionClass(CommonUtil.SQL_SERVER,CommonUtil.DB,CommonUtil.USERNAME,CommonUtil.PASSWORD);
+                Connection con = connectionClass.CONN();
+                if (con == null) {
+                    z = "Error in connection with SQL server";
+                } else {
+                    Statement stmt = con.createStatement();
+                    String customerQuery = "SELECT FIRSTNAME,MOBILE_NUMBER,MEMBER_ID FROM MEMBERS";
+                    ResultSet cq = stmt.executeQuery(customerQuery);
+                    ArrayList<Customer> customers = new ArrayList<>();
+                    while (cq.next()){
+                        Customer customer = new Customer();
+                        customer.MemberID = cq.getInt("MEMBER_ID");
+                        customer.MemberName = cq.getString("FIRSTNAME");
+                        customer.MobileNumber = cq.getString("MOBILE_NUMBER");
+                        customers.add(customer);
+                    }
+                    CommonUtil.customers = customers;
+                    cq.close();
+                    isSuccess = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                isSuccess = false;
+                z = "Exceptions";
+            }
+            return z;
         }
     }
 }
