@@ -20,12 +20,12 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDialogFragment;
 import androidx.fragment.app.DialogFragment;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.radiobutton.MaterialRadioButton;
 
 public class GetPaymentDetails extends DialogFragment {
     private EditText payingAmt;
     private TextView memView;
-    private PaymentDialogListener listener;
     private MaterialRadioButton cashRadioBtn;
     private MaterialRadioButton upiRadioBtn;
     private MaterialRadioButton cardRadioBtn;
@@ -55,10 +55,11 @@ public class GetPaymentDetails extends DialogFragment {
                     Double amtToPay = convertToDouble(amt);
                     if(amtToPay>0){
                         String paymentMode = cashRadioBtn.isChecked() ? "CASH": cardRadioBtn.isChecked()?"CARD": "UPI";
-                        listener.getPaymentInfo(memID,paymentMode,amtToPay);
+                        CollectionFragment dn = (CollectionFragment)getParentFragment();
+                        dn.getPaymentInfo(memID,paymentMode,amtToPay);
                     }
                     else {
-                        Toast.makeText(getContext(),"Please enter valid amount to pay.",Toast.LENGTH_LONG);
+                        showCustomDialog("Warning","Please enter valid amount to pay");
                     }
                 });
         memView = view.findViewById(R.id.memidandno);
@@ -99,19 +100,6 @@ public class GetPaymentDetails extends DialogFragment {
         return dialog;
     }
 
-    @Override
-    public void onAttach(@NonNull Context context) {
-        super.onAttach(context);
-        try{
-            listener = (PaymentDialogListener) context;
-            context = context;
-        }
-        catch (ClassCastException ex){
-            throw  new ClassCastException(context+" must implement CustomerDialogListener interface");
-        }
-
-    }
-
     private static Double convertToDouble(String textValue) {
         double doubleValue;
         try {
@@ -121,7 +109,14 @@ public class GetPaymentDetails extends DialogFragment {
         }
         return doubleValue;
     }
-    public interface PaymentDialogListener{
-        void getPaymentInfo(Integer memberID,String paymentMode,double amount);
+    public void showCustomDialog(String title,String Message) {
+        new MaterialAlertDialogBuilder(getContext())
+                .setTitle(title)
+                .setMessage(Message)
+                .setCancelable(false)
+                .setPositiveButton("Ok", (dialog, which) -> {
+                    // Positive action
+                })
+                .show();
     }
 }

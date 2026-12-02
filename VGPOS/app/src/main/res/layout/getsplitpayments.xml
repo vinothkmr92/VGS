@@ -34,8 +34,12 @@
                     android:text="Split Payments">
                 </Switch>
             </LinearLayout>
+    <LinearLayout
+        android:id="@+id/layoutA"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
             <LinearLayout
-                android:id="@+id/layoutA"
                 android:layout_width="fill_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
@@ -138,7 +142,25 @@
                             android:background="@drawable/upi"></ImageButton>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+
             </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center">
+                <com.google.android.material.button.MaterialButton
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:backgroundTint="@color/White"
+                    android:textColor="@color/DarkRed"
+                    android:text="CREDIT"
+                    android:id="@+id/btnCredit"
+                    android:drawableLeft="@drawable/outline_screen_rotation_up_24"
+                    android:foreground="?android:attr/selectableItemBackground"
+                    >
+                </com.google.android.material.button.MaterialButton>
+            </LinearLayout>
+    </LinearLayout>
             <LinearLayout
                 android:id="@+id/layoutB"
                 android:layout_width="match_parent"

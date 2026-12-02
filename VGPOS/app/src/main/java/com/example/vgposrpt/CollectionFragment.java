@@ -22,6 +22,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -150,6 +151,17 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
 
     public void getPaymentInfo(Integer memberID,String paymentMode,double amount){
         try{
+            if(amount>0){
+                MemberPayment mp = new MemberPayment();
+                mp.MemberID = memberID;
+                mp.PaymentMode = paymentMode;
+                mp.AmountPaid = amount;
+                mp.BranchCode = CommonUtil.defBranch;
+                new MakePayment().execute(mp);
+            }
+            else{
+                showCustomDialog("Warning","Please enter valid amount to Pay.");
+            }
 
         }
         catch (Exception e){
@@ -374,6 +386,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
         private final ProgressDialog _dialog = new ProgressDialog(getContext(),R.style.CustomProgressStyle);
         ConnectionClass connectionClass = null;
         Connection con = null;
+        Integer memID = 0;
         @Override
         protected void onPreExecute() {
             connectionClass = new ConnectionClass(CommonUtil.SQL_SERVER,CommonUtil.DB,CommonUtil.USERNAME,CommonUtil.PASSWORD);
@@ -390,7 +403,13 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
             if(_dialog.isShowing()){
                 _dialog.hide();
             }
-
+            if(!r.isEmpty()){
+                showCustomDialog("Error",r);
+            }
+            else{
+                Toast.makeText(getContext(),"Payment Details Updated Successfully",Toast.LENGTH_SHORT);
+                new GetOutStandingAmt().execute(memID);
+            }
             //LoadHome();
         }
 
@@ -402,11 +421,11 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 ResultSet cq = stmt.executeQuery(customerQuery);
                 while (cq.next()){
                     PendingSaleDetails psd = new PendingSaleDetails();
-                    psd.BranchCode = cq.getInt(0);
-                    psd.Bill_No = cq.getInt(1);
-                    psd.Bill_Date = cq.getDate(2);
-                    psd.Counter_ID = cq.getString(3);
-                    psd.Pending_Amt = cq.getDouble(4);
+                    psd.BranchCode = cq.getInt(1);
+                    psd.Bill_No = cq.getInt(2);
+                    psd.Bill_Date = cq.getDate(3);
+                    psd.Counter_ID = cq.getString(4);
+                    psd.Pending_Amt = cq.getDouble(5);
                     pendingSales.add(psd);
                 }
             }
@@ -423,14 +442,15 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 String query = "SELECT MAX(PAYMENT_ID) FROM Members_PaymentDetails";
                 ResultSet rs = stmt.executeQuery(query);
                 while (rs.next()){
-                    paymentID = rs.getInt(0);
+                    paymentID = rs.getInt(1);
                 }
             }
             catch (Exception ex){
                 isSuccess = false;
                 z = "Exceptions"+ex.getMessage();
             }
-            return paymentID++;
+            paymentID+=1;
+            return paymentID;
         }
         private void UpdateSalePayment(int BillNo, Date billDate,String counterID,double cashAmt,double cardAmt,double upiAmt,int memID,int branchCode){
             try{
@@ -451,8 +471,9 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 Statement stmt = con.createStatement();
                 SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm");
                 String billDate = formatter.format(mp.BillDate);
-                String query = "INSERT INTO MEMBERS_PAYMENTDETAILS (PAYMENT_ID,BILL_NO,BILL_DATE,COUNTER_ID,MEMBER_ID,PAYMENT_DATE,AMOUNT,PAYMENT_MODE,RECEIVED_BY,UPDATED_USER,BRANCH_CODE) VALUES ("+mp.PaymentID+","+mp.BillNo+",'"+billDate+"','"+mp.CounterID+"',"+mp.MemberID+",GETDATE(),"+mp.AmountPaid+",'"+mp.PaymentMode+",'"+mp.ReceivedBy+"','"+mp.ReceivedBy+"',"+mp.BranchCode+")";
-                updated = stmt.execute(query);
+                String query = "INSERT INTO MEMBERS_PAYMENTDETAILS (PAYMENT_ID,BILL_NO,BILL_DATE,COUNTER_ID,MEMBER_ID,PAYMENT_DATE,AMOUNT,PAYMENT_MODE,RECEIVED_BY,UPDATED_USER,BRANCH_CODE) VALUES ("+mp.PaymentID+","+mp.BillNo+",'"+billDate+"','"+mp.CounterID+"',"+mp.MemberID+",GETDATE(),"+mp.AmountPaid+",'"+mp.PaymentMode+"','"+mp.ReceivedBy+"','"+mp.ReceivedBy+"',"+mp.BranchCode+")";
+                stmt.execute(query);
+                updated = stmt.getUpdateCount()>0;
                 if(updated){
                     double cashAmt = 0;
                     double cardAmt = 0;
@@ -477,6 +498,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
             }
             return updated;
         }
+
         @Override
         protected String doInBackground(MemberPayment... params) {
             try {
@@ -485,6 +507,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                     z = "Error in connection with SQL server";
                 } else {
                     MemberPayment mp = params[0];
+                    memID = mp.MemberID;
                     List<PendingSaleDetails> psdList = GetPendingSale(mp.MemberID,mp.BranchCode);
                     double currentExcesAmt = mp.AmountPaid;
                     for(int i=0;i<psdList.size();i++){
@@ -503,6 +526,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                             m.BillNo = psd.Bill_No;
                             m.BillDate = psd.Bill_Date;
                             isSuccess = UpdateMemberPayment(m);
+                            Statement stm = con.createStatement();
+                            stm.execute("UPDATE Members SET PENDING_AMT = P.BAL FROM (SELECT MEMBER_ID,ROUND(SUM(BILL_AMMOUNT-(BILL_AMMOUNT*(DISCOUNT/100))) -(SUM(CASH_RECEIVED)+SUM(CARD_RECEIVED)+SUM(COUPON_RECEIVED)+SUM(POINTS_AMOUNT)+SUM(SaleReturn_Amount)),2) BAL FROM SALE WHERE BILL_STATUS='CLOSE'  GROUP BY Member_ID) as P where p.Member_ID = Members.Member_ID");
                             if(!isSuccess){
                                 z = "Some issue in updating payment details. please contact software support.";
                                 break;

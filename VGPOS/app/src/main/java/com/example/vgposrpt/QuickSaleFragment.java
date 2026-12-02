@@ -553,6 +553,13 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
         try {
             Double billAmt = productCart.stream().mapToDouble(c->c.getAmount()).sum();
             GetSplitPaymentsDialog paymentsDialog = new GetSplitPaymentsDialog();
+            Integer memid = 0;
+            String member = searchCustomer.getText().toString();
+            if(!member.isEmpty()){
+                String[] mc = member.split("-");
+                memid = GetMemberID(mc[0],mc[1]);
+            }
+            paymentsDialog.memID = memid;
             paymentsDialog.BillAmount = billAmt.intValue();
             paymentsDialog.show(getChildFragmentManager(),"");
         }catch (Exception ex){
@@ -902,7 +909,72 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             Statement stmt = con.createStatement();
             stmt.executeUpdate(query);
         }
+        private Integer GetLastPaymentID(){
+            Integer paymentID=0;
+            try{
+                Statement stmt = con.createStatement();
+                String query = "SELECT MAX(PAYMENT_ID) FROM Members_PaymentDetails";
+                ResultSet rs = stmt.executeQuery(query);
+                while (rs.next()){
+                    paymentID = rs.getInt(1);
+                }
+            }
+            catch (Exception ex){
+                isSuccess = false;
+                error = "Exceptions"+ex.getMessage();
+            }
+            paymentID+=1;
+            return paymentID;
+        }
+        private boolean UpdateMemberPayment(MemberPayment mp){
+            boolean updated = false;
+            try{
+                Statement stmt = con.createStatement();
+                SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+                String billDate = formatter.format(mp.BillDate);
+                String query = "INSERT INTO MEMBERS_PAYMENTDETAILS (PAYMENT_ID,BILL_NO,BILL_DATE,COUNTER_ID,MEMBER_ID,PAYMENT_DATE,AMOUNT,PAYMENT_MODE,RECEIVED_BY,UPDATED_USER,BRANCH_CODE) VALUES ("+mp.PaymentID+","+mp.BillNo+",'"+billDate+"','"+mp.CounterID+"',"+mp.MemberID+",GETDATE(),"+mp.AmountPaid+",'"+mp.PaymentMode+"','"+mp.ReceivedBy+"','"+mp.ReceivedBy+"',"+mp.BranchCode+")";
+                stmt.execute(query);
+                updated = stmt.getUpdateCount()>0;
+                if(updated){
+                    double cashAmt = 0;
+                    double cardAmt = 0;
+                    double upiAmt = 0;
+                    switch (mp.PaymentMode){
+                        case "CASH":
+                            cashAmt = mp.AmountPaid;
+                            break;
+                        case "CARD":
+                            cardAmt = mp.AmountPaid;
+                            break;
+                        case "UPI":
+                            upiAmt = mp.AmountPaid;
+                            break;
+                    }
+                    //UpdateSalePayment(mp.BillNo,mp.BillDate,mp.CounterID,cashAmt,cardAmt,upiAmt,mp.MemberID,mp.BranchCode);
+                }
+            }
+            catch (Exception ex){
+                isSuccess = false;
+                error = "Exceptions"+ex.getMessage();
+            }
+            return updated;
+        }
+        private void ProcessPayments(String mode,Double amount,Integer billNo,Date billDate){
+            if(amount<=0)
+                return;
 
+            MemberPayment m = new MemberPayment();
+            m.MemberID = billDetails.MemberID;
+            m.PaymentMode = mode;
+            m.PaymentID = GetLastPaymentID();
+            m.BranchCode = CommonUtil.defBranch;
+            m.ReceivedBy = CommonUtil.loggedinUser;
+            m.AmountPaid = amount;
+            m.CounterID = CommonUtil.defCounter.CounterID;
+            m.BillNo = billNo;
+            m.BillDate = billDate;
+            isSuccess = UpdateMemberPayment(m);
+        }
         @Override
         protected Integer doInBackground(BillDetails... params) {
             Integer billNo = 0;
@@ -947,10 +1019,20 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                     }
                     if(billProductsSaved){
                         Double profit = billDetails.billProducts.stream().mapToDouble(c->(c.getPrice()-c.getPurchasedPrice())*c.getQty()).sum();
-                        String saleQuery = "INSERT INTO SALE VALUES ("+billNo+",GETDATE(),'"+CommonUtil.defCounter.CounterID+"','"+billDetails.billUser+"',"+billDetails.BillAmount+","+billDetails.CashAmt+","+billDetails.CardAmt+","+billDetails.UpiAmt+",0,0,'',"+billDetails.MemberID+","+profit+",1,0,0,0,'Normal',0,0,0,'CLOSE','',0,"+billDetails.branchCode+")";
+                        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+                        Date bd = new Date();
+                        String billDate = formatter.format(bd);
+                        String saleQuery = "INSERT INTO SALE VALUES ("+billNo+",'"+billDate+"','"+CommonUtil.defCounter.CounterID+"','"+billDetails.billUser+"',"+billDetails.BillAmount+","+billDetails.CashAmt+","+billDetails.CardAmt+","+billDetails.UpiAmt+",0,0,'',"+billDetails.MemberID+","+profit+",1,0,0,0,'Normal',0,0,0,'CLOSE','',0,"+billDetails.branchCode+")";
                         Integer rowAff = stmt.executeUpdate(saleQuery);
                         if(rowAff>0){
                             isSuccess = true;
+                            if(billDetails.MemberID>0){
+                                ProcessPayments("CASH",Double.valueOf(billDetails.CashAmt),billNo,bd);
+                                ProcessPayments("CARD",Double.valueOf(billDetails.CardAmt),billNo,bd);
+                                ProcessPayments("UPI",Double.valueOf(billDetails.UpiAmt),billNo,bd);
+                            }
+                            Statement stm = con.createStatement();
+                            stm.execute("UPDATE Members SET PENDING_AMT = P.BAL FROM (SELECT MEMBER_ID,ROUND(SUM(BILL_AMMOUNT-(BILL_AMMOUNT*(DISCOUNT/100))) -(SUM(CASH_RECEIVED)+SUM(CARD_RECEIVED)+SUM(COUPON_RECEIVED)+SUM(POINTS_AMOUNT)+SUM(SaleReturn_Amount)),2) BAL FROM SALE WHERE BILL_STATUS='CLOSE'  GROUP BY Member_ID) as P where p.Member_ID = Members.Member_ID");
                         }
                         for (Product p:billDetails.billProducts) {
                             try{

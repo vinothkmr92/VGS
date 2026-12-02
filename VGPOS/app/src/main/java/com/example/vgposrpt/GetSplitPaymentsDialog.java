@@ -23,6 +23,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.DialogFragment;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Locale;
@@ -33,6 +34,7 @@ public class GetSplitPaymentsDialog extends DialogFragment {
     EditText upiAmt;
     TextView billAmt;
     Button btnPay;
+    MaterialButton btnCredit;
     public Integer BillAmount;
     Switch splitPayments;
     Switch printYerorNo;
@@ -41,6 +43,7 @@ public class GetSplitPaymentsDialog extends DialogFragment {
     ImageButton btnCash;
     ImageButton btnCard;
     ImageButton btnUpi;
+    Integer memID;
     //private PaymentDialogListener listener;
     @NonNull
     @Override
@@ -65,6 +68,8 @@ public class GetSplitPaymentsDialog extends DialogFragment {
         btnPay = view.findViewById(R.id.splitpaymentPayBtn);
         splitPayments = view.findViewById(R.id.switchSplitPayments);
         printYerorNo = view.findViewById(R.id.printorno);
+        btnCredit = view.findViewById(R.id.btnCredit);
+        btnCredit.setVisibility(memID>0 ? View.VISIBLE:View.GONE);
         boolean print = !CommonUtil.PrintOption.equalsIgnoreCase("NONE");
         printYerorNo.setChecked(print);
         printYerorNo.setEnabled(!CommonUtil.PrintOption.equalsIgnoreCase("NONE"));
@@ -95,6 +100,21 @@ public class GetSplitPaymentsDialog extends DialogFragment {
                     dn.getPaymentMode("CASH");
                 }
                 //listener.getPaymentMode("CASH");
+            }
+        });
+        btnCredit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                dismiss();
+                CommonUtil.print = printYerorNo.isChecked();
+                if(CommonUtil.isMobileDevice){
+                    QuickSaleFragment dn = (QuickSaleFragment)getParentFragment();
+                    dn.getPaymentMode("CREDIT");
+                }
+                else {
+                    SaleFragment dn = (SaleFragment)getParentFragment();
+                    dn.getPaymentMode("CREDIT");
+                }
             }
         });
         btnCard.setOnClickListener(new View.OnClickListener() {
