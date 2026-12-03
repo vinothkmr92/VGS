@@ -105,17 +105,17 @@ public class PrinterUtil {
         }
     };
 
-    private void PassMsgToActivity(String title,String Msg){
+    private void PassMsgToActivity(SnackbarHelper.Type snackType,String Msg){
         String localClassName = isActivity ? activity.getClass().getSimpleName():fragment.getClass().getSimpleName();
         switch (localClassName){
             case "SaleFragment":
-                SaleFragment.getInstance().showCustomDialog(title,Msg);
+                SaleFragment.getInstance().showCustomDialog(snackType,Msg);
                 break;
             case "KotFragment":
-                KotFragment.getInstance().showCustomDialog(title,Msg);
+                KotFragment.getInstance().showCustomDialog(snackType,Msg);
                 break;
             case "ViewBillsActivity":
-                ViewBillsActivity.getInstance().showCustomDialog(title,Msg,false);
+                ViewBillsActivity.getInstance().showCustomDialog(snackType,Msg,false);
                 break;
         }
     }
@@ -550,7 +550,7 @@ public class PrinterUtil {
                 }
                 catch (Exception ex)
                 {
-                    PassMsgToActivity("Error",ex.getMessage());
+                    PassMsgToActivity(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
                 }
                 finally {
                     if(dialog.isShowing())
@@ -572,7 +572,7 @@ public class PrinterUtil {
             else{
                 if(dialog.isShowing())
                     dialog.dismiss();
-                PassMsgToActivity("Connection Failed","Failed to Connect Printer."+result+".\nPlease contact support team.");
+                PassMsgToActivity(SnackbarHelper.Type.ERROR,"Connection Failed:"+"Failed to Connect Printer."+result+".\nPlease contact support team.");
             }
             super.onPostExecute(result);
         }
@@ -630,7 +630,7 @@ public class PrinterUtil {
                 }
                 catch (Exception ex)
                 {
-                    PassMsgToActivity("Error",ex.getMessage());
+                    PassMsgToActivity(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
                 }
                 finally {
                     if(dialog.isShowing())
@@ -653,7 +653,7 @@ public class PrinterUtil {
             else{
                 if(dialog.isShowing())
                     dialog.dismiss();
-                PassMsgToActivity("Connection Failed","Failed to Connect Printer."+result+"\nPlease contact support team.");
+                PassMsgToActivity(SnackbarHelper.Type.ERROR,"Connection Failed:"+"Failed to Connect Printer."+result+"\nPlease contact support team.");
             }
             super.onPostExecute(result);
         }
@@ -704,7 +704,7 @@ public class PrinterUtil {
                 }
                 catch (Exception ex)
                 {
-                    PassMsgToActivity("Error",ex.getMessage());
+                    PassMsgToActivity(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
                 }
                 finally {
                     if(dialog.isShowing())
@@ -726,7 +726,7 @@ public class PrinterUtil {
             else{
                 if(dialog.isShowing())
                     dialog.dismiss();
-                PassMsgToActivity("Connection Failed","Failed to Connect Printer.\nPlease contact support team.");
+                PassMsgToActivity(SnackbarHelper.Type.ERROR,"Connection Failed:"+"Failed to Connect Printer.\nPlease contact support team.");
             }
             super.onPostExecute(usbconnection);
         }

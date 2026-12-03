@@ -33,6 +33,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
@@ -104,7 +105,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                             String qty = prQtyEditText.getText().toString();
                             Integer qtyi = Integer.valueOf(qty);
                             if(!trackingid.isEmpty() && qtyi>1){
-                                showCustomDialog("Warning","Quantity Cannot be changed for Tracking ID Products. Reverting it back to 1.");
+                                showCustomDialog(SnackbarHelper.Type.WARNING,"Quantity Cannot be changed for Tracking ID Products. Reverting it back to 1.");
                                 prQtyEditText.setText("1");
                                 qtyi = 1;
                             }
@@ -124,7 +125,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
 
                         }
                         else {
-                            showCustomDialog("Warning","No valid product to add to Cart.");
+                            showCustomDialog(SnackbarHelper.Type.WARNING,"No valid product to add to Cart.");
                         }
                     }
                     else {
@@ -146,7 +147,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                             String qty = prQtyEditText.getText().toString();
                             Integer qtyi = Integer.valueOf(qty);
                             if(!trackingid.isEmpty() && qtyi>1){
-                                showCustomDialog("Warning","Quantity Cannot be changed for Tracking ID Products. Reverting it back to 1.");
+                                showCustomDialog(SnackbarHelper.Type.WARNING,"Quantity Cannot be changed for Tracking ID Products. Reverting it back to 1.");
                                 prQtyEditText.setText("1");
                                 qtyi = 1;
                             }
@@ -165,7 +166,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
 
                         }
                         else {
-                            showCustomDialog("Warning","No valid product to add to Cart.");
+                            showCustomDialog(SnackbarHelper.Type.WARNING,"No valid product to add to Cart.");
                         }
                     }
                 }
@@ -192,7 +193,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                             return true;
                         }
                         else {
-                            showCustomDialog("Warning","Invalid Product ID.");
+                            showCustomDialog(SnackbarHelper.Type.WARNING,"Invalid Product ID.");
                             prTrackingIDEditText.setText("");
                             prIDEditText.setText("");
                             prNameEditText.setText("");
@@ -281,7 +282,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             WindowCompat.getInsetsController(getActivity().getWindow(), prIDEditText).show(WindowInsetsCompat.Type.ime());
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
         }
         return  view;
     }
@@ -380,7 +381,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                                         String trid = trackingid;
                                         Product p = (productCart!=null && productCart.size()>0) ? productCart.stream().filter(c->c.getTrackingID().equals(trid)).findFirst().orElse(null):null;
                                         if(p!=null){
-                                            showCustomDialog("Warning","Tracking ID already in Cart. Please Verify Tracking ID");
+                                            showCustomDialog(SnackbarHelper.Type.WARNING,"Tracking ID already in Cart. Please Verify Tracking ID");
                                         }
                                         else{
                                             prcheck.setTrackingID(trackingid);
@@ -389,31 +390,42 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                                     }
                                 }
                                 else {
-                                    showCustomDialog("Warning","Invalid Product ID. Please Scan Valid Product");
+                                    showCustomDialog(SnackbarHelper.Type.WARNING,"Invalid Product ID. Please Scan Valid Product");
                                 }
                             })
                     .addOnCanceledListener(
                             () -> {
-                                Toast.makeText(getContext(),"Scanning was cancelled",Toast.LENGTH_SHORT).show();
+                                Snackbar.make(getView(),"Scanning was cancelled", Snackbar.LENGTH_SHORT).setAction("Ok", new View.OnClickListener() {
+                                    @Override
+                                    public void onClick(View view) {
+                                        //
+                                    }
+                                }).show();
                             })
                     .addOnFailureListener(
                             e -> {
-                                Toast.makeText(getContext(),"Failed To Scan. Error: "+e.getMessage(),Toast.LENGTH_SHORT).show();
+                                Snackbar.make(getView(),"Failed To Scan. Error: "+e.getMessage(), Snackbar.LENGTH_LONG).setAction("Ok", new View.OnClickListener() {
+                                    @Override
+                                    public void onClick(View view) {
+                                        //
+                                    }
+                                }).show();
                             });
         }
     }
     public static QuickSaleFragment getInstance(){
         return quickSaleInstance;
     }
-    public void showCustomDialog(String title,String Message) {
-        new MaterialAlertDialogBuilder(getContext())
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
-                })
-                .show();
+    public void showCustomDialog(SnackbarHelper.Type snackType,String Message) {
+        SnackbarHelper.show(
+                getView(),
+                Message,
+                snackType,
+                "OK",
+                v -> {
+                    // Put your retry logic here
+                }
+        );
     }
     private void LoadPRView(Product pr){
         View view = getLayoutInflater().inflate(R.layout.items,null);
@@ -563,7 +575,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             paymentsDialog.BillAmount = billAmt.intValue();
             paymentsDialog.show(getChildFragmentManager(),"");
         }catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage().toString());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage().toString());
         }
     }
     private Integer GetMemberID(String memberName,String mobileNumber){
@@ -595,7 +607,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             new SaveNewBill().execute(bd);
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
         }
     }
     public void getPaymentMode(String paymentMode) {
@@ -630,7 +642,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             new SaveNewBill().execute(bd);
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
         }
     }
     @Override
@@ -647,7 +659,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                     GetPaymentMode();
                 }
                 else {
-                    showCustomDialog("Warning","No products in Cart to Sale");
+                    showCustomDialog(SnackbarHelper.Type.WARNING,"No products in Cart to Sale");
                 }
                 break;
         }
@@ -677,7 +689,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                     dialog.hide();
                 }
                 if(res.equals("1")){
-                    showCustomDialog("Status","Product Already Sold. Please validate the Tracking ID.");
+                    showCustomDialog(SnackbarHelper.Type.WARNING,"Product Already Sold. Please validate the Tracking ID.");
                     prNameEditText.setText("");
                     prPriceEditText.setText("");
                     prIDEditText.setText("");
@@ -700,7 +712,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                     dialog.hide();
                 }
                 if(!error.isEmpty()){
-                    showCustomDialog("Status",error);
+                    showCustomDialog(SnackbarHelper.Type.ERROR,error);
                 }
             }
             if(dialog.isShowing()){
@@ -761,7 +773,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                 }
                 else {
                     msg = "Failed to GetBillNo. Contact support Team.";
-                    showCustomDialog("Status",msg);
+                    showCustomDialog(SnackbarHelper.Type.ERROR,msg);
                 }
 
             }
@@ -770,7 +782,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                     dialog.hide();
                 }
                 if(!error.isEmpty()){
-                    showCustomDialog("Status",error);
+                    showCustomDialog(SnackbarHelper.Type.ERROR,error);
                 }
             }
             if(dialog.isShowing()){
@@ -838,17 +850,17 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                             printerUtil.Print();
                         }
                         catch (Exception ex){
-                            showCustomDialog("Error",ex.getMessage());
+                            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
                         }
                     }
                     else{
-                        showCustomDialog("Status",msg);
+                        showCustomDialog(SnackbarHelper.Type.INFO,msg);
                         Cancel();
                     }
                 }
                 else {
                     msg = "Failed to Save new Bill. Contact support Team.";
-                    showCustomDialog("Status",msg);
+                    showCustomDialog(SnackbarHelper.Type.ERROR,msg);
                 }
 
             }
@@ -857,7 +869,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                     dialog.hide();
                 }
                 if(!error.isEmpty()){
-                    showCustomDialog("Status",error);
+                    showCustomDialog(SnackbarHelper.Type.ERROR,error);
                 }
             }
             if(dialog.isShowing()){
@@ -889,6 +901,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             if(!pr.getBatchNo().isEmpty()){
                 UpdateBatchDetails(pr);
             }
+            stmt.close();
             return  isDone;
         }
         private Double GetBatchAvailableQty(String productID,String BatchNo,Integer branchCode) throws SQLException {
@@ -908,6 +921,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             String query = "UPDATE PRODUCT_BATCH_DETAILS SET AVAILABLE_QUANTITY="+avNow+" WHERE BATCH_NO='"+pr.getBatchNo()+"' AND PRODUCT_ID='"+pr.getProductID()+"' AND BRANCH_CODE="+pr.getBranchCode();
             Statement stmt = con.createStatement();
             stmt.executeUpdate(query);
+            stmt.close();
         }
         private Integer GetLastPaymentID(){
             Integer paymentID=0;
@@ -918,6 +932,8 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                 while (rs.next()){
                     paymentID = rs.getInt(1);
                 }
+                rs.close();
+                stmt.close();
             }
             catch (Exception ex){
                 isSuccess = false;
@@ -935,6 +951,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                 String query = "INSERT INTO MEMBERS_PAYMENTDETAILS (PAYMENT_ID,BILL_NO,BILL_DATE,COUNTER_ID,MEMBER_ID,PAYMENT_DATE,AMOUNT,PAYMENT_MODE,RECEIVED_BY,UPDATED_USER,BRANCH_CODE) VALUES ("+mp.PaymentID+","+mp.BillNo+",'"+billDate+"','"+mp.CounterID+"',"+mp.MemberID+",GETDATE(),"+mp.AmountPaid+",'"+mp.PaymentMode+"','"+mp.ReceivedBy+"','"+mp.ReceivedBy+"',"+mp.BranchCode+")";
                 stmt.execute(query);
                 updated = stmt.getUpdateCount()>0;
+                stmt.close();
                 if(updated){
                     double cashAmt = 0;
                     double cardAmt = 0;
@@ -1033,6 +1050,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                             }
                             Statement stm = con.createStatement();
                             stm.execute("UPDATE Members SET PENDING_AMT = P.BAL FROM (SELECT MEMBER_ID,ROUND(SUM(BILL_AMMOUNT-(BILL_AMMOUNT*(DISCOUNT/100))) -(SUM(CASH_RECEIVED)+SUM(CARD_RECEIVED)+SUM(COUPON_RECEIVED)+SUM(POINTS_AMOUNT)+SUM(SaleReturn_Amount)),2) BAL FROM SALE WHERE BILL_STATUS='CLOSE'  GROUP BY Member_ID) as P where p.Member_ID = Members.Member_ID");
+                            stm.close();
                         }
                         for (Product p:billDetails.billProducts) {
                             try{
@@ -1044,6 +1062,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                                 Log.e("Error",ex.getMessage());
                             }
                         }
+                        stmt.close();
                     }
                     else {
                         isSuccess = false;

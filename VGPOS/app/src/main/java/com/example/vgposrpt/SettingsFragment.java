@@ -41,6 +41,7 @@ import android.widget.Toast;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.radiobutton.MaterialRadioButton;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.gson.Gson;
@@ -508,11 +509,11 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                 usbprinterselectionkot.setAdapter(usbAdaptorKot);
             }
             catch (Exception ex){
-                showCustomDialog("Error in Bluetooth Permission",ex.getMessage(),false);
+                showCustomDialog(SnackbarHelper.Type.ERROR,"Error in Bluetooth Permission:"+ex.getMessage(),false);
             }
         }
         catch (Exception ex){
-            showCustomDialog("Exception",ex.getMessage(),true);
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage(),true);
         }
         return view;
     }
@@ -574,18 +575,19 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
         page.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(page);
     }
-    public void showCustomDialog(String title,String Message,Boolean close) {
-        new MaterialAlertDialogBuilder(getContext())
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
+    public void showCustomDialog(SnackbarHelper.Type snackType,String Message,Boolean close) {
+        SnackbarHelper.show(
+                getView(),
+                Message,
+                snackType,
+                "OK",
+                v -> {
+                    // Put your retry logic here
                     if(close){
                         GoLogin();
                     }
-                })
-                .show();
+                }
+        );
     }
     public  void  SaveSettings(){
         String hostname = host.getText().toString();
@@ -645,7 +647,7 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
         }
         String Databasename = dbname.getText().toString();
         if(hostname.isEmpty()  || Databasename.isEmpty() ){
-            showCustomDialog("Warning","Host  / Dbname should not be Empty.",false);
+            showCustomDialog(SnackbarHelper.Type.WARNING,"Host  / Dbname should not be Empty.",false);
         }
         else{
             sharedpreferences.putString(SQLSERVER,hostname);
@@ -674,8 +676,7 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
             CommonUtil.printer = printer;
             CommonUtil.defBranch = brCode;
             sharedpreferences.commit();
-            Toast.makeText(getContext(),"Settings Saved Successfully...!",Toast.LENGTH_SHORT).show();
-            GoLogin();
+            showCustomDialog(SnackbarHelper.Type.INFO,"Successfully saved Settings Details",true);
         }
     }
 
@@ -720,12 +721,17 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                 dialog.hide();
             }
             if(!result.startsWith("ERROR")){
-                Toast.makeText(getContext(),result,Toast.LENGTH_SHORT).show();
+                Snackbar.make(getView(),result,Snackbar.LENGTH_SHORT).setAction("Ok", new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        //
+                    }
+                }).show();
                 SaveSettings();
             }
             else {
                 result = result.replace("ERROR","");
-                showCustomDialog("Error",result,false);
+                showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+result,false);
             }
         }
 

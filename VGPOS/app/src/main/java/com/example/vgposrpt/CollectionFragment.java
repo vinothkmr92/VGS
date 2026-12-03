@@ -25,6 +25,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -128,21 +129,20 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
             new LoadCustomers().execute();
         }
         catch (Exception e){
-            showCustomDialog("Error",e.getMessage());
+            SnackbarHelper.show(
+                    getView(),
+                    "Error:"+e.getMessage(),
+                    SnackbarHelper.Type.ERROR,
+                    "Ok",
+                    v -> {
+                        // Put your retry logic here
+                    }
+            );
         }
         return view;
 
     }
-    public void showCustomDialog(String title,String Message) {
-        new MaterialAlertDialogBuilder(getContext())
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
-                })
-                .show();
-    }
+
     private Integer GetMemberID(String memberName,String mobileNumber){
         Customer cn = CommonUtil.customers.stream().filter(c->c.MobileNumber.equals(mobileNumber) && c.MemberName.equals(memberName)).findFirst().orElse(null);
         Integer memid = cn!=null ? cn.MemberID:0;
@@ -160,12 +160,28 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 new MakePayment().execute(mp);
             }
             else{
-                showCustomDialog("Warning","Please enter valid amount to Pay.");
+                SnackbarHelper.show(
+                        getView(),
+                        "Please enter valid amount to Pay.",
+                        SnackbarHelper.Type.WARNING,
+                        "Ok",
+                        v -> {
+                            // Put your retry logic here
+                        }
+                );
             }
 
         }
         catch (Exception e){
-            showCustomDialog("Error",e.getMessage());
+            SnackbarHelper.show(
+                    getView(),
+                    "Error:"+e.getMessage(),
+                    SnackbarHelper.Type.ERROR,
+                    "Ok",
+                    v -> {
+                        // Put your retry logic here
+                    }
+            );
         }
     }
     @Override
@@ -180,11 +196,27 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                      mid = GetMemberID(mc[0],mc[1]);
                  }
                  if(mid==0){
-                     showCustomDialog("Warning","No valid member selected. please select valid member.");
+                     SnackbarHelper.show(
+                             getView(),
+                             "No valid member selected. please select valid member.",
+                             SnackbarHelper.Type.WARNING,
+                             "Ok",
+                             v -> {
+                                 // Put your retry logic here
+                             }
+                     );
                      return;
                  }
                  if(outAmount==0){
-                     showCustomDialog("Warning","No Outstanding amount to Pay.");
+                     SnackbarHelper.show(
+                             getView(),
+                             "No Outstanding amount to Pay.",
+                             SnackbarHelper.Type.WARNING,
+                             "Ok",
+                             v -> {
+                                 // Put your retry logic here
+                             }
+                     );
                      return;
                  }
                  try {
@@ -192,7 +224,15 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                      getPayment.memID = mid;
                      getPayment.show(getChildFragmentManager(),"Payment Details");
                  }catch (Exception ex){
-                     showCustomDialog("Error",ex.getMessage().toString());
+                     SnackbarHelper.show(
+                             getView(),
+                             "Error:"+ex.getMessage(),
+                             SnackbarHelper.Type.ERROR,
+                             "Ok",
+                             v -> {
+                                 // Put your retry logic here
+                             }
+                     );
                  }
 
          }
@@ -230,7 +270,15 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                     dialog.hide();
                 }
                 if(!error.isEmpty()){
-                    showCustomDialog("Status",error);
+                    SnackbarHelper.show(
+                            getView(),
+                            error,
+                            SnackbarHelper.Type.ERROR,
+                            "OK",
+                            v -> {
+                                // Put your retry logic here
+                            }
+                    );
                 }
             }
             if(dialog.isShowing()){
@@ -404,10 +452,23 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 _dialog.hide();
             }
             if(!r.isEmpty()){
-                showCustomDialog("Error",r);
+                SnackbarHelper.show(
+                        getView(),
+                        r,
+                        SnackbarHelper.Type.ERROR,
+                        "OK",
+                        v -> {
+                            // Put your retry logic here
+                        }
+                );
             }
             else{
-                Toast.makeText(getContext(),"Payment Details Updated Successfully",Toast.LENGTH_SHORT);
+                Snackbar.make(getView(),"Payment Details Updated Successfully",Snackbar.LENGTH_LONG).setAction("Ok", new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        //
+                    }
+                }).show();
                 new GetOutStandingAmt().execute(memID);
             }
             //LoadHome();
@@ -428,6 +489,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                     psd.Pending_Amt = cq.getDouble(5);
                     pendingSales.add(psd);
                 }
+                cq.close();
+                stmt.close();
             }
             catch (Exception ex){
                 isSuccess = false;
@@ -444,6 +507,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 while (rs.next()){
                     paymentID = rs.getInt(1);
                 }
+                rs.close();
+                stmt.close();
             }
             catch (Exception ex){
                 isSuccess = false;
@@ -459,6 +524,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 String formattedDate = formatter.format(billDate);
                 String query = "UPDATE SALE SET COUPON_RECEIVED=COUPON_RECEIVED+"+upiAmt+",BILL_STATUS='CLOSE',CASH_RECEIVED=CASH_RECEIVED+"+cashAmt+",CARD_RECEIVED=CARD_RECEIVED+"+cardAmt+" WHERE BRANCH_CODE="+branchCode+" AND BILL_NO="+BillNo+" AND CAST(BILL_DATE AS DATE)='"+formattedDate+"' AND COUNTER_ID='"+counterID+"' AND MEMBER_ID="+memID;
                 stm.execute(query);
+                stm.close();
             }
             catch (Exception ex){
                 isSuccess = false;
@@ -474,6 +540,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 String query = "INSERT INTO MEMBERS_PAYMENTDETAILS (PAYMENT_ID,BILL_NO,BILL_DATE,COUNTER_ID,MEMBER_ID,PAYMENT_DATE,AMOUNT,PAYMENT_MODE,RECEIVED_BY,UPDATED_USER,BRANCH_CODE) VALUES ("+mp.PaymentID+","+mp.BillNo+",'"+billDate+"','"+mp.CounterID+"',"+mp.MemberID+",GETDATE(),"+mp.AmountPaid+",'"+mp.PaymentMode+"','"+mp.ReceivedBy+"','"+mp.ReceivedBy+"',"+mp.BranchCode+")";
                 stmt.execute(query);
                 updated = stmt.getUpdateCount()>0;
+                stmt.close();
                 if(updated){
                     double cashAmt = 0;
                     double cardAmt = 0;
@@ -528,6 +595,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                             isSuccess = UpdateMemberPayment(m);
                             Statement stm = con.createStatement();
                             stm.execute("UPDATE Members SET PENDING_AMT = P.BAL FROM (SELECT MEMBER_ID,ROUND(SUM(BILL_AMMOUNT-(BILL_AMMOUNT*(DISCOUNT/100))) -(SUM(CASH_RECEIVED)+SUM(CARD_RECEIVED)+SUM(COUPON_RECEIVED)+SUM(POINTS_AMOUNT)+SUM(SaleReturn_Amount)),2) BAL FROM SALE WHERE BILL_STATUS='CLOSE'  GROUP BY Member_ID) as P where p.Member_ID = Members.Member_ID");
+                            stm.close();
                             if(!isSuccess){
                                 z = "Some issue in updating payment details. please contact software support.";
                                 break;

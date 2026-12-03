@@ -49,19 +49,18 @@ public class ViewProductsActivity extends AppCompatActivity {
             return insets;
         });
     }
-    public void showCustomDialog(String title,String Message,Boolean close) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
-                    if(close){
-                        finish();
-                        System.exit(0);
-                    }
-                })
-                .show();
+    public void showCustomDialog(SnackbarHelper.Type snackType,String Message,Boolean close) {
+        SnackbarHelper.show(
+                getWindow().getDecorView().getRootView(),
+                Message,
+                snackType,
+                "OK",
+                v -> {
+                    // Put your retry logic here
+                    finish();
+                    System.exit(0);
+                }
+        );
     }
     private void addCard(ProductsSummary sr){
         View view = getLayoutInflater().inflate(R.layout.cart_item,null);
@@ -89,7 +88,7 @@ public class ViewProductsActivity extends AppCompatActivity {
             }
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage(),false);
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage(),false);
         }
     }
     public class GetSoldProducts extends AsyncTask<String,String, ArrayList<ProductsSummary>>
@@ -123,7 +122,7 @@ public class ViewProductsActivity extends AppCompatActivity {
                 if(dialog.isShowing()){
                     dialog.hide();
                 }
-                showCustomDialog("Error",error,false);
+                showCustomDialog(SnackbarHelper.Type.ERROR,"Error"+error,false);
             }
             else {
                 Double total=0d;

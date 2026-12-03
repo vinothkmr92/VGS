@@ -41,7 +41,7 @@ public class ConnectionClass {
             Class.forName(classs);
             Log.e("MSG","JDBC Class registered successfully");
             Log.e("MSG","Server: "+server);
-            ConnURL = String.format("jdbc:jtds:sqlserver://%s;databaseName=%s;user=%s;password=%s",server,db,userName,Password);
+            ConnURL = String.format("jdbc:jtds:sqlserver://%s;databaseName=%s;user=%s;password=%s;keepAlive=true",server,db,userName,Password);
             conn = DriverManager.getConnection(ConnURL);
         }
         catch (Exception e) {

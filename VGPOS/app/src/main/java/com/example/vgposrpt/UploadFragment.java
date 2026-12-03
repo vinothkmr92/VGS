@@ -139,15 +139,17 @@ public class UploadFragment extends Fragment implements View.OnClickListener {
 
     }
 
-    public void showCustomDialog(String title,String Message) {
-        new MaterialAlertDialogBuilder(getContext())
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
-                })
-                .show();
+    public void showCustomDialog(SnackbarHelper.Type snackType,String Message) {
+        SnackbarHelper.show(
+                getView(),
+                Message,
+                snackType,
+                "OK",
+                v -> {
+                    // Put your retry logic here
+
+                }
+        );
     }
 
     private static boolean isExternalStorageReadOnly() {
@@ -494,7 +496,7 @@ public class UploadFragment extends Fragment implements View.OnClickListener {
             fileintent.setType("*/*");
             startActivityForResult(fileintent, requestcode);
         } catch (Exception ex) {
-            showCustomDialog("Error",ex.getMessage());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error"+ex.getMessage());
         }
     }
     private boolean isDouble(String val){
@@ -544,7 +546,7 @@ public class UploadFragment extends Fragment implements View.OnClickListener {
                             }
                             else{
                                 wb = null;
-                                showCustomDialog("Status","Please select valid Excel file.");
+                                showCustomDialog(SnackbarHelper.Type.WARNING,"Please select valid Excel file.");
                                 return;
                             }
                             inStream.close();
@@ -581,13 +583,13 @@ public class UploadFragment extends Fragment implements View.OnClickListener {
                             }
                             new ImportProducts().execute(products);
                         } catch (IOException e) {
-                            showCustomDialog("Status",e.getMessage());
+                            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+e.getMessage());
                             e.printStackTrace();
                         }
 
                     }
                 } catch (Exception ex) {
-                    showCustomDialog("Status",ex.getMessage());
+                    showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
                     ex.printStackTrace();
                     //lbl.setText(ex.getMessage().toString());
                 }
@@ -679,10 +681,10 @@ public class UploadFragment extends Fragment implements View.OnClickListener {
                 if(dialog.isShowing()){
                     dialog.hide();
                 }
-                showCustomDialog("Error",error);
+                showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+error);
             }
             else {
-                showCustomDialog("Status",String.format("Successfully Uploaded %d Products.",prlist.size()));
+                showCustomDialog(SnackbarHelper.Type.INFO,String.format("Successfully Uploaded %d Products.",prlist.size()));
                 ArrayList<Product> prs = GetAllProducts();
                 CommonUtil.productsFull = prs;
                 LoadPRView(prs);
@@ -851,7 +853,7 @@ public class UploadFragment extends Fragment implements View.OnClickListener {
                 if(dialog.isShowing()){
                     dialog.hide();
                 }
-                showCustomDialog("Error",error);
+                showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+error);
             }
             else {
                 String fileName = "Products.xls";
@@ -865,12 +867,12 @@ public class UploadFragment extends Fragment implements View.OnClickListener {
                         startActivity(intent);
                     }
                     catch (Exception ex){
-                        showCustomDialog("Exception",ex.getMessage());
+                        showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
                     }
 
                 }
                 else{
-                    showCustomDialog("Warning","Could not export to Excel.");
+                    showCustomDialog(SnackbarHelper.Type.WARNING,"Could not export to Excel. Please contact support team.");
                 }
             }
             if(dialog.isShowing()){

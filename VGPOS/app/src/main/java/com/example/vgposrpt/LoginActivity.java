@@ -130,7 +130,7 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
             }
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
         }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -165,7 +165,7 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
             finish();
         }
         if (sqlServer.isEmpty() || sqlUserName.isEmpty() || sqlDB.isEmpty()|| sqlPassword.isEmpty()) {
-            showCustomDialog("Warning","Could not connect to Server");
+            showCustomDialog(SnackbarHelper.Type.WARNING,"Could not connect to Server");
         }
     }
     private void LoadHome() {
@@ -215,15 +215,17 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
                 return super.onOptionsItemSelected(item);
         }
     }
-    public void showCustomDialog(String title,String Message) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
-                })
-                .show();
+
+    public void showCustomDialog(SnackbarHelper.Type snackType,String Message) {
+        SnackbarHelper.show(
+                getWindow().getDecorView().getRootView(),
+                Message,
+                snackType,
+                "OK",
+                v -> {
+                    // Put your retry logic here
+                }
+        );
     }
 
     @Override
@@ -232,10 +234,10 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
             String userid = editTextUserName.getText().toString();
             String password = editTextPassword.getText().toString();
             if(userid.isEmpty()){
-                showCustomDialog("Warning","Please enter valid username.");
+                showCustomDialog(SnackbarHelper.Type.WARNING,"Please enter valid username.");
             }
             else if(password.isEmpty()){
-                showCustomDialog("Warning","Please enter password.");
+                showCustomDialog(SnackbarHelper.Type.WARNING,"Please enter password.");
             }
             sharedpreferences.putString(LOGEDINUSER,"");
             sharedpreferences.putInt(USERROLEID,-1);
@@ -244,7 +246,7 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
 
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
         }
     }
 
@@ -275,7 +277,7 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
                 new LoadBranches().execute("");
             }
             else {
-                showCustomDialog("Error",r);
+                showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+r);
             }
         }
         public  boolean isHostAvailable(final String host, final int port) {

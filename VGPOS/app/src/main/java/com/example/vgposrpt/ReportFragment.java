@@ -141,23 +141,24 @@ public class ReportFragment extends Fragment implements View.OnClickListener {
             new GetCategorySummary().execute("");
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage(),true);
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage(),true);
         }
         return  view;
     }
-    public void showCustomDialog(String title,String Message,Boolean close) {
-        new MaterialAlertDialogBuilder(getContext())
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
+    public void showCustomDialog(SnackbarHelper.Type snackType,String Message,Boolean close) {
+        SnackbarHelper.show(
+                getView(),
+                Message,
+                snackType,
+                "OK",
+                v -> {
+                    // Put your retry logic here
                     if(close){
                         getActivity().finish();
                         System.exit(0);
                     }
-                })
-                .show();
+                }
+        );
     }
 
     @Override
@@ -209,7 +210,7 @@ public class ReportFragment extends Fragment implements View.OnClickListener {
                         toDateTextView.setText(format.format(date));
                         new GetCategorySummary().execute("");
                     } catch (Exception e) {
-                        showCustomDialog("Error",e.getMessage(),false);
+                        showCustomDialog(SnackbarHelper.Type.ERROR,"Error"+e.getMessage(),false);
                     }
                 }
             };
@@ -236,7 +237,7 @@ public class ReportFragment extends Fragment implements View.OnClickListener {
                         frmDateTextView.setText(format.format(date));
                         new GetCategorySummary().execute("");
                     } catch (Exception e) {
-                        showCustomDialog("Error",e.getMessage(),false);
+                        showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+e.getMessage(),false);
                     }
 
                 }
@@ -377,7 +378,7 @@ public class ReportFragment extends Fragment implements View.OnClickListener {
                 if(dialog.isShowing()){
                     dialog.hide();
                 }
-                showCustomDialog("Error",error,false);
+                showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+error,false);
             }
             else {
                 if(r.size()>0){
@@ -465,7 +466,7 @@ public class ReportFragment extends Fragment implements View.OnClickListener {
                 if(dialog.isShowing()){
                     dialog.hide();
                 }
-                showCustomDialog("Error",error,false);
+                showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+error,false);
             }
             else {
                 if(r.size()>0){

@@ -72,9 +72,19 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 sharedpreferences.putString(LOGEDINUSER,"");
                 sharedpreferences.putInt(USERROLEID,-1);
                 sharedpreferences.commit();
-                Toast.makeText(getApplicationContext(),"Successfully Logged-Out. Please Log-in again.",Toast.LENGTH_SHORT).show();
-                Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
-                startActivity(intent);
+                SnackbarHelper.show(
+                        getWindow().getDecorView().getRootView(),
+                        "Successfully Logged-Out. Please Log-in again.",
+                        SnackbarHelper.Type.WARNING,
+                        "Login",
+                        v -> {
+                            // Put your retry logic here
+                            //uploadFile();
+                            Intent intent = new Intent(getApplicationContext(), LoginActivity.class);
+                            startActivity(intent);
+                        }
+                );
+
             }
         });
         if(!checkBluetoothPermission()){

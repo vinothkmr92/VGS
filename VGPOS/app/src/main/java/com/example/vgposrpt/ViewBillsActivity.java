@@ -131,7 +131,7 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
             instance = this;
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage(),true);
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage(),true);
         }
     }
     public static ViewBillsActivity getInstance(){
@@ -152,19 +152,19 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
                 break;
         }
     }
-    public void showCustomDialog(String title,String Message,Boolean close) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
-                    if(close){
-                        finish();
-                        System.exit(0);
-                    }
-                })
-                .show();
+    public void showCustomDialog(SnackbarHelper.Type snackType,String Message,Boolean close) {
+
+        SnackbarHelper.show(
+                getWindow().getDecorView().getRootView(),
+                Message,
+                snackType,
+                "OK",
+                v -> {
+                    // Put your retry logic here
+                    finish();
+                    System.exit(0);
+                }
+        );
     }
     private  void GetDefaultDate(){
         calendar = Calendar.getInstance();
@@ -194,7 +194,7 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
                         toDateTextView.setText(format.format(date));
                         new GetSales().execute("");
                     } catch (Exception e) {
-                        showCustomDialog("Error",e.getMessage(),false);
+                        showCustomDialog(SnackbarHelper.Type.ERROR,"Error"+e.getMessage(),false);
                     }
                 }
             };
@@ -221,7 +221,7 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
                         frmDateTextView.setText(format.format(date));
                         new GetSales().execute("");
                     } catch (Exception e) {
-                        showCustomDialog("Error",e.getMessage(),false);
+                        showCustomDialog(SnackbarHelper.Type.ERROR,"Error"+e.getMessage(),false);
                     }
 
                 }
@@ -256,7 +256,7 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
                     printerUtil.Print();
                 }
                 catch (Exception ex){
-                    showCustomDialog("Error",ex.getMessage(),false);
+                    showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage(),false);
                 }
             }
         });
@@ -279,7 +279,7 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
             }
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage(),false);
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage(),false);
         }
     }
     public class GetSales extends AsyncTask<String,String, ArrayList<Sale>>
@@ -319,7 +319,7 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
                 if(dialog.isShowing()){
                     dialog.hide();
                 }
-                showCustomDialog("Error",error,false);
+                showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+error,false);
             }
             else {
                 LoadSalesViews(r);

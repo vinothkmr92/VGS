@@ -206,7 +206,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
             new GetSales().execute("");
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage(),false);
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error"+ex.getMessage(),false);
         }
         return view;
     }
@@ -259,19 +259,20 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
 
 
 
-    public void showCustomDialog(String title,String Message,Boolean close) {
-        new MaterialAlertDialogBuilder(getContext())
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
+    public void showCustomDialog(SnackbarHelper.Type snackType,String Message,Boolean close) {
+        SnackbarHelper.show(
+                getView(),
+                Message,
+                snackType,
+                "OK",
+                v -> {
                     if(close){
                         requireActivity().finish();
                         System.exit(0);
                     }
-                })
-                .show();
+                    // Put your retry logic here
+                }
+        );
     }
     private  void GetDefaultDate(){
         calendar = Calendar.getInstance();
@@ -353,7 +354,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                         toDateTextView.setText(format.format(date));
                         new GetSales().execute("");
                     } catch (Exception e) {
-                        showCustomDialog("Error",e.getMessage(),false);
+                        showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+e.getMessage(),false);
                     }
                 }
             };
@@ -380,7 +381,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                         frmDateTextView.setText(format.format(date));
                         new GetSales().execute("");
                     } catch (Exception e) {
-                        showCustomDialog("Error",e.getMessage(),false);
+                        showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+e.getMessage(),false);
                     }
 
                 }
@@ -461,7 +462,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                 if(dialog.isShowing()){
                     dialog.hide();
                 }
-                showCustomDialog("Error",error,false);
+                showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+error,false);
             }
             else {
                 Double billamts = 0d;

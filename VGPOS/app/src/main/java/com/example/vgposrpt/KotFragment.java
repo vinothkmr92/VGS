@@ -26,7 +26,6 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputLayout;
@@ -105,7 +104,7 @@ public class KotFragment extends Fragment implements View.OnClickListener {
             tableNo.requestFocus();
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
         }
         return  view;
     }
@@ -182,15 +181,16 @@ public class KotFragment extends Fragment implements View.OnClickListener {
             }
         });
     }
-    public void showCustomDialog(String title,String Message) {
-        new MaterialAlertDialogBuilder(getContext())
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
-                })
-                .show();
+    public void showCustomDialog(SnackbarHelper.Type snackType,String Message) {
+        SnackbarHelper.show(
+                getView(),
+                Message,
+                snackType,
+                "OK",
+                v -> {
+                    // Put your retry logic here
+                }
+        );
     }
     public  void  UpdateCarts(){
         KotDetails kotd = new KotDetails();
@@ -215,7 +215,7 @@ public class KotFragment extends Fragment implements View.OnClickListener {
             LoadKotCartView();
         }
         else {
-            Toast.makeText(getContext(),"Not a valid Product.",Toast.LENGTH_LONG).show();
+            showCustomDialog(SnackbarHelper.Type.WARNING,"Not a valid Product.");
         }
 
     }
@@ -375,10 +375,10 @@ public class KotFragment extends Fragment implements View.OnClickListener {
                         new SaveNewBill().execute(bd);
                     }
                     else {
-                        showCustomDialog("Warning","No Items Added to Close the Table.");
+                        showCustomDialog(SnackbarHelper.Type.WARNING,"No Items Added to Close the Table.");
                     }
                 } catch (Exception e) {
-                    Toast.makeText(getContext(),"Error:"+e.getMessage(), Toast.LENGTH_SHORT);
+                    showCustomDialog(SnackbarHelper.Type.ERROR,"Error"+e.getMessage());
                 }
                 break;
             case R.id.cancel:
@@ -390,13 +390,13 @@ public class KotFragment extends Fragment implements View.OnClickListener {
                     new SaveKot().execute(kotDetails);
                 }
                 else {
-                    showCustomDialog("Warning","No Products Added. Please Add Products.");
+                    showCustomDialog(SnackbarHelper.Type.WARNING,"No Products Added. Please Add Products.");
                 }
                 break;
             case  R.id.btnCatSearch:
                 String tableName = tableNo.getEditText().getText().toString();
                 if(tableName.isEmpty()){
-                    showCustomDialog("Warning","Please Select Table First");
+                    showCustomDialog(SnackbarHelper.Type.WARNING,"Please Select Table First");
                     tableNo.requestFocus();
                 }
                 else {
@@ -413,13 +413,13 @@ public class KotFragment extends Fragment implements View.OnClickListener {
             case  R.id.btnPrSearch:
                 String tbName = tableNo.getEditText().getText().toString();
                 if(tbName.isEmpty()){
-                    showCustomDialog("Warning","Please Select Table First");
+                    showCustomDialog(SnackbarHelper.Type.WARNING,"Please Select Table First");
                     tableNo.requestFocus();
                     break;
                 }
                 String cat = catEditText.getText().toString();
                 if(cat.isEmpty()){
-                    showCustomDialog("Warning","Please Select Valid Category.");
+                    showCustomDialog(SnackbarHelper.Type.WARNING,"Please Select Valid Category.");
                 }
                 else {
                     if(itemSearchdialog !=null){
@@ -462,7 +462,7 @@ public class KotFragment extends Fragment implements View.OnClickListener {
                         }
                     }
                     catch (Exception ex){
-                        showCustomDialog("Error",ex.getMessage());
+                        showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
                     }
             }
         });
@@ -509,7 +509,7 @@ public class KotFragment extends Fragment implements View.OnClickListener {
                     dialog.hide();
                 }
                 if(!error.isEmpty()){
-                    showCustomDialog("Status",error);
+                    showCustomDialog(SnackbarHelper.Type.ERROR,error);
                 }
             }
             if(dialog.isShowing()){
@@ -654,7 +654,7 @@ public class KotFragment extends Fragment implements View.OnClickListener {
                 LoadKotCartView();
             }
             else {
-                showCustomDialog("Error",z);
+                showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+z);
             }
         }
 
@@ -752,7 +752,7 @@ public class KotFragment extends Fragment implements View.OnClickListener {
                     dialog.hide();
                 }
                 if(!error.isEmpty()){
-                    showCustomDialog("Status",error);
+                    showCustomDialog(SnackbarHelper.Type.ERROR,"Status:"+error);
                 }
             }
             if(dialog.isShowing()){

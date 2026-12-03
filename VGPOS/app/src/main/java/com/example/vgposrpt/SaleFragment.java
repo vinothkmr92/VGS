@@ -33,6 +33,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
@@ -107,7 +108,12 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
                     if(searchlist==null){
                         searchprid.selectAll();
                         searchprid.requestFocus();
-                        Toast.makeText(getContext(),"No Products found for the Search.",Toast.LENGTH_LONG).show();
+                        Snackbar.make(getView(),"No Products found for the Search.", Snackbar.LENGTH_LONG).setAction("Ok", new View.OnClickListener() {
+                            @Override
+                            public void onClick(View view) {
+                                //
+                            }
+                        }).show();
                     }
                     // Example: Log the search text
                     Log.d("Search", "Searching for: " + searchText);
@@ -128,7 +134,7 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
             saleInstance = this;
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
         }
         return view;
     }
@@ -320,15 +326,17 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
     }
 
 
-    public void showCustomDialog(String title,String Message) {
-        new MaterialAlertDialogBuilder(getContext())
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
-                })
-                .show();
+    public void showCustomDialog(SnackbarHelper.Type snackType,String Message) {
+        SnackbarHelper.show(
+                getView(),
+                Message,
+                snackType,
+                "OK",
+                v -> {
+                    // Put your retry logic here
+
+                }
+        );
     }
 
 
@@ -468,7 +476,7 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
             paymentsDialog.BillAmount = billAmt.intValue();
             paymentsDialog.show(getChildFragmentManager(),"");
         }catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage().toString());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage().toString());
         }
     }
 
@@ -480,7 +488,7 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
                     GetPaymentMode();
                 }
                 else {
-                    showCustomDialog("Warning","No products in Cart to Sale");
+                    showCustomDialog(SnackbarHelper.Type.WARNING,"No products in Cart to Sale");
                 }
                 break;
         }
@@ -500,7 +508,7 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
             new SaveNewBill().execute(bd);
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
         }
     }
     public void getPaymentMode(String paymentMode) {
@@ -525,7 +533,7 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
             new SaveNewBill().execute(bd);
         }
         catch (Exception ex){
-            showCustomDialog("Error",ex.getMessage());
+            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
         }
     }
 
@@ -563,17 +571,17 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
                             printerUtil.Print();
                         }
                         catch (Exception ex){
-                            showCustomDialog("Error",ex.getMessage());
+                            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
                         }
                     }
                     else{
-                        showCustomDialog("Status",msg);
+                        showCustomDialog(SnackbarHelper.Type.INFO,msg);
                         RefreshSaleScreen();
                     }
                 }
                 else {
                     msg = "Failed to Save new Bill. Contact support Team.";
-                    showCustomDialog("Status",msg);
+                    showCustomDialog(SnackbarHelper.Type.ERROR,msg);
                 }
 
             }
@@ -582,7 +590,7 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
                     dialog.hide();
                 }
                 if(!error.isEmpty()){
-                    showCustomDialog("Status",error);
+                    showCustomDialog(SnackbarHelper.Type.ERROR,error);
                 }
             }
             if(dialog.isShowing()){
