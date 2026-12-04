@@ -148,7 +148,7 @@ public class UploadFragment extends Fragment implements View.OnClickListener {
                 v -> {
                     // Put your retry logic here
 
-                }
+                },null
         );
     }
 

@@ -271,7 +271,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                         System.exit(0);
                     }
                     // Put your retry logic here
-                }
+                },null
         );
     }
     private  void GetDefaultDate(){
@@ -532,10 +532,10 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                         sale.Card_Amount = rs.getDouble("Card_Received");
                         sale.Upi_Amount = rs.getDouble("Coupon_Received");
                         BillDetails bd = new BillDetails();
-                        bd.CashAmt = sale.Cash_Amount.intValue();
-                        bd.CardAmt = sale.Card_Amount.intValue();
-                        bd.UpiAmt = sale.Upi_Amount.intValue();
-                        bd.BillAmount = sale.Bill_Amount.intValue();
+                        bd.CashAmt = sale.Cash_Amount;
+                        bd.CardAmt = sale.Card_Amount;
+                        bd.UpiAmt = sale.Upi_Amount;
+                        bd.BillAmount = sale.Bill_Amount;
                         bd.BillNo = sale.Bill_No;
                         bd.branchCode = 1;
                         bd.billDate = sale.Bill_Date;

@@ -12,7 +12,7 @@ public class SnackbarHelper {
     public enum Type {
         ERROR(R.drawable.ic_error, Color.parseColor("#B00020")),
         WARNING(R.drawable.ic_warning, Color.parseColor("#FFA000")),
-        INFO(R.drawable.ic_info, Color.parseColor("#0cf03a"));
+        INFO(R.drawable.ic_info, Color.parseColor("#06402B"));
 
         final int iconRes;
         final int bgColor;
@@ -27,27 +27,30 @@ public class SnackbarHelper {
             String message,
             Type type,
             @Nullable String actionText,
-            @Nullable View.OnClickListener actionListener
-    ) {
+            @Nullable View.OnClickListener actionListener,
+            @Nullable Snackbar.Callback callback
+            ) {
         int duration = (type == Type.INFO) ? Snackbar.LENGTH_SHORT: (actionText!=null) ? Snackbar.LENGTH_INDEFINITE : Snackbar.LENGTH_LONG;
         Snackbar snackbar = Snackbar.make(rootView, message, duration);
 
         // Set background color
         View snackbarView = snackbar.getView();
-        snackbarView.setBackgroundColor(type.bgColor);
+        snackbarView.setBackgroundColor(Color.WHITE);
 
         // Attach icon to the internal TextView
         TextView textView = snackbarView.findViewById(com.google.android.material.R.id.snackbar_text);
         textView.setCompoundDrawablesWithIntrinsicBounds(type.iconRes, 0, 0, 0);
         textView.setCompoundDrawablePadding(16);
-        textView.setTextColor(Color.WHITE);
+        textView.setTextColor(type.bgColor);
 
         // Configure the action button if provided
         if (actionText != null && actionListener != null) {
             snackbar.setAction(actionText, actionListener);
-            snackbar.setActionTextColor(Color.WHITE); // Makes action button clearly visible
+            snackbar.setActionTextColor(type.bgColor); // Makes action button clearly visible
         }
-
+        if(callback!=null){
+            snackbar.setCallback(callback);
+        }
         snackbar.show();
     }
 }

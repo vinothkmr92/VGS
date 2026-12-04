@@ -388,7 +388,7 @@ public class PrinterUtil {
             String price = formater.format(pr.getPrice());
             Double amt = pr.getAmount();
             billAmt+=amt;
-            String amts=String.format("%.0f",amt);
+            String amts=String.format("%.2f",amt);
             String line = "";
             if(CommonUtil.ReceiptSize.equals("2")){
                 if(name.length()>33){

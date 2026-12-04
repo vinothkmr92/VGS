@@ -52,7 +52,7 @@
             android:fontFamily="@font/orienta"
             android:hint="0"
             android:textColorHint="@color/DimGray"
-            android:inputType="number"
+            android:inputType="numberDecimal"
             android:textSize="40dp"
             android:focusedByDefault="true"
             android:textColor="@color/DarkGreen"></EditText>

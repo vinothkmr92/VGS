@@ -136,7 +136,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                     "Ok",
                     v -> {
                         // Put your retry logic here
-                    }
+                    },
+                    null
             );
         }
         return view;
@@ -167,7 +168,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                         "Ok",
                         v -> {
                             // Put your retry logic here
-                        }
+                        },null
                 );
             }
 
@@ -180,7 +181,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                     "Ok",
                     v -> {
                         // Put your retry logic here
-                    }
+                    },null
             );
         }
     }
@@ -203,7 +204,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                              "Ok",
                              v -> {
                                  // Put your retry logic here
-                             }
+                             },null
                      );
                      return;
                  }
@@ -215,13 +216,14 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                              "Ok",
                              v -> {
                                  // Put your retry logic here
-                             }
+                             },null
                      );
                      return;
                  }
                  try {
                      GetPaymentDetails getPayment = new GetPaymentDetails();
                      getPayment.memID = mid;
+                     getPayment.outStanding = outAmount;
                      getPayment.show(getChildFragmentManager(),"Payment Details");
                  }catch (Exception ex){
                      SnackbarHelper.show(
@@ -231,7 +233,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                              "Ok",
                              v -> {
                                  // Put your retry logic here
-                             }
+                             },null
                      );
                  }
 
@@ -260,7 +262,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
         protected void onPostExecute(Double outAmt) {
             if(isSuccess){
                 NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-                formatter.setMaximumFractionDigits(0);
+                formatter.setMaximumFractionDigits(2);
                 String symbol = formatter.getCurrency().getSymbol();
                 pendingAmtView.setText(formatter.format(outAmt).replace(symbol,symbol+" "));
                 outAmount = outAmt;
@@ -277,7 +279,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                             "OK",
                             v -> {
                                 // Put your retry logic here
-                            }
+                            },null
                     );
                 }
             }
@@ -459,7 +461,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                         "OK",
                         v -> {
                             // Put your retry logic here
-                        }
+                        },null
                 );
             }
             else{

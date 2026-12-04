@@ -189,7 +189,7 @@ public class KotFragment extends Fragment implements View.OnClickListener {
                 "OK",
                 v -> {
                     // Put your retry logic here
-                }
+                },null
         );
     }
     public  void  UpdateCarts(){
@@ -369,7 +369,7 @@ public class KotFragment extends Fragment implements View.OnClickListener {
                         ArrayList<Product> prds = GetBillProductsFromKot();
                         bd.billProducts = prds;
                         Double billAmt = prds.stream().mapToDouble(c->c.getAmount()).sum();
-                        bd.BillAmount = (int) Math.round(billAmt);
+                        bd.BillAmount = billAmt;
                         bd.billUser = CommonUtil.loggedinUser;
                         bd.CashAmt = bd.BillAmount;
                         new SaveNewBill().execute(bd);

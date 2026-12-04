@@ -9,10 +9,10 @@ public class BillDetails {
     public Integer branchCode;
     public String counter = "";
     public String billUser;
-    public Integer BillAmount;
-    public Integer CashAmt=0;
-    public Integer CardAmt=0;
-    public Integer UpiAmt=0;
+    public Double BillAmount;
+    public Double CashAmt=0d;
+    public Double CardAmt=0d;
+    public Double UpiAmt=0d;
     public Integer BillNo=0;
     public Integer MemberID = 0;
     public String MemberName="";

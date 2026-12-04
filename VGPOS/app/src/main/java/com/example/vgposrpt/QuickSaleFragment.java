@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -94,6 +95,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             prQtyEditText = view.findViewById(R.id.quickSaleQty);
             billNoTxtView = view.findViewById(R.id.txtBillNo);
             productCart = new ArrayList<>();
+            prPriceEditText.setFilters(new InputFilter[]{new DecimalDigitsInputFilter(10, 2)});
             prPriceEditText.setOnEditorActionListener((v, actionId, event) -> {
                 if (actionId == EditorInfo.IME_ACTION_NEXT) {
                     String trackingid = prTrackingIDEditText.getText().toString();
@@ -424,7 +426,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                 "OK",
                 v -> {
                     // Put your retry logic here
-                }
+                },null
         );
     }
     private void LoadPRView(Product pr){
@@ -434,7 +436,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
         TextView prQty = view.findViewById(R.id.saleItemQty);
         prName.setText(pr.getProductName());
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-        formatter.setMaximumFractionDigits(0);
+        formatter.setMaximumFractionDigits(2);
         String symbol = formatter.getCurrency().getSymbol();
         prPrice.setText(formatter.format(pr.getPrice()).replace(symbol,symbol+" "));
         Integer qty = pr.getQty()!=null ? pr.getQty():0;
@@ -535,7 +537,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
         }
         Double billAmt = productCart.size()>0 ? productCart.stream().mapToDouble(c->c.getAmount()).sum() :0d;
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-        formatter.setMaximumFractionDigits(0);
+        formatter.setMaximumFractionDigits(2);
         String symbol = formatter.getCurrency().getSymbol();
         totalAmt.setText(formatter.format(billAmt).replace(symbol,symbol+" "));
         latestQty = pr.getQty();
@@ -572,7 +574,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                 memid = GetMemberID(mc[0],mc[1]);
             }
             paymentsDialog.memID = memid;
-            paymentsDialog.BillAmount = billAmt.intValue();
+            paymentsDialog.BillAmount = billAmt;
             paymentsDialog.show(getChildFragmentManager(),"");
         }catch (Exception ex){
             showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage().toString());
@@ -583,13 +585,13 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
         Integer memid = cn!=null ? cn.MemberID:0;
         return memid;
     }
-    public void getSplitPayments(Integer cashAmt,Integer cardAmt,Integer upiAmt){
+    public void getSplitPayments(Double cashAmt,Double cardAmt,Double upiAmt){
         try{
             BillDetails bd = new BillDetails();
             bd.branchCode = CommonUtil.defBranch;
             bd.billProducts = productCart;
             Double billAmt = productCart.stream().mapToDouble(c->c.getAmount()).sum();
-            bd.BillAmount = (int) Math.round(billAmt);
+            bd.BillAmount = billAmt;
             bd.billUser = CommonUtil.loggedinUser;
             String member = searchCustomer.getText().toString();
             if(!member.isEmpty()){
@@ -616,7 +618,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             bd.branchCode = CommonUtil.defBranch;
             bd.billProducts = productCart;
             Double billAmt = productCart.stream().mapToDouble(c->c.getAmount()).sum();
-            bd.BillAmount = (int) Math.round(billAmt);
+            bd.BillAmount = billAmt;
             bd.billUser = CommonUtil.loggedinUser;
             bd.paymentMode = paymentMode;
             String member = searchCustomer.getText().toString();
@@ -1182,6 +1184,51 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                     }
                     CommonUtil.customers = customers;
                     cq.close();
+                    ArrayList<Product> products = new ArrayList<>();
+                    String productquery = "SELECT P.PPWT,P.MRP,P.BRANCH_CODE,P.PRODUCT_ID,P.PRODUCT_DESCRIPTION,P.SELLING_PRICE,C.Category_Name,s.Supplier_Name,st.available_quantity as av FROM PRODUCTS p,\n" +
+                            "(SELECT S.AVAILABLE_QUANTITY,A.* FROM Stocks S,(SELECT PRODUCT_ID,BRANCH_CODE,MAX(UPDATED_DATE) AS DT FROM \n" +
+                            "STOCKS GROUP BY PRODUCT_ID,BRANCH_CODE) A WHERE S.PRODUCT_ID=A.PRODUCT_ID AND A.BRANCH_CODE=S.BRANCH_CODE AND \n" +
+                            "S.UPDATED_DATE=A.DT) st,Category c,Suppliers s where c.Category_ID=p.CATEGORY_ID and \n" +
+                            "s.Supplier_ID=p.SUPPLIER_ID and st.product_id=p.product_id and \n" +
+                            "st.branch_code=p.branch_code AND P.BRANCH_CODE="+CommonUtil.defBranch;
+                    ResultSet productResults = stmt.executeQuery(productquery);
+                    while (productResults.next())
+                    {
+                        Product pr = new Product();
+                        pr.setBranchCode(productResults.getInt("BRANCH_CODE"));
+                        pr.setProductID(productResults.getString("PRODUCT_ID"));
+                        pr.setProductName(productResults.getString("PRODUCT_DESCRIPTION"));
+                        pr.setPrice(productResults.getDouble("SELLING_PRICE"));
+                        pr.setMRP(productResults.getDouble("MRP"));
+                        pr.setPurchasedPrice(productResults.getDouble("PPWT"));
+                        pr.setCategory(productResults.getString("Category_Name"));
+                        pr.setSupplierName(productResults.getString("Supplier_Name"));
+
+                        if(pr.getCategory().isEmpty()){
+                            pr.setCategory("GENERAL");
+                        }
+                        if(pr.getSupplierName().isEmpty()){
+                            pr.setSupplierName("OWN");
+                        }
+                        pr.setQty(1);
+                        products.add(pr);
+                        isSuccess = true;
+                    }
+                    productResults.close();
+                    for (Product p:products) {
+                        String query = "SELECT BATCH_NO FROM PRODUCT_BATCH_DETAILS WHERE BRANCH_CODE="+p.getBranchCode()+" AND PRODUCT_ID='"+p.getProductID()+"' AND AVAILABLE_QUANTITY>0";
+                        ResultSet r = stmt.executeQuery(query);
+                        if(r.next()){
+                            p.setBatchNo(r.getString("BATCH_NO"));
+                        }
+                        r.close();
+                        if(p.getBatchNo().isEmpty()){
+                            p.setBatchNo(String.valueOf(p.getMRP()));
+                        }
+                    }
+                    productResults.close();
+                    CommonUtil.productsFull = products;
+                    CommonUtil.categories = new ArrayList<>(products.stream().map(j->j.getCategory()).distinct().collect(Collectors.toList()));
                     isSuccess = true;
                 }
             }

@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.icu.text.NumberFormat;
 import android.os.Bundle;
+import android.text.InputFilter;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -35,7 +36,7 @@ public class GetSplitPaymentsDialog extends DialogFragment {
     TextView billAmt;
     Button btnPay;
     MaterialButton btnCredit;
-    public Integer BillAmount;
+    public double BillAmount;
     Switch splitPayments;
     Switch printYerorNo;
     LinearLayout layoutA;
@@ -64,6 +65,9 @@ public class GetSplitPaymentsDialog extends DialogFragment {
         cashAmt = view.findViewById(R.id.splitpaymentCashAmt);
         cardAmt = view.findViewById(R.id.splitpaymentCardAmt);
         upiAmt = view.findViewById(R.id.splitpaymentUPIAmt);
+        cashAmt.setFilters(new InputFilter[]{new DecimalDigitsInputFilter(10, 2)});
+        cardAmt.setFilters(new InputFilter[]{new DecimalDigitsInputFilter(10, 2)});
+        upiAmt.setFilters(new InputFilter[]{new DecimalDigitsInputFilter(10, 2)});
         billAmt = view.findViewById(R.id.splitpaymentbillamt);
         btnPay = view.findViewById(R.id.splitpaymentPayBtn);
         splitPayments = view.findViewById(R.id.switchSplitPayments);
@@ -150,7 +154,7 @@ public class GetSplitPaymentsDialog extends DialogFragment {
             }
         });
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-        formatter.setMaximumFractionDigits(0);
+        formatter.setMaximumFractionDigits(2);
         String symbol = formatter.getCurrency().getSymbol();
         billAmt.setText(formatter.format(BillAmount).replace(symbol,symbol+" "));
         btnPay.setOnClickListener(new View.OnClickListener(){
@@ -160,10 +164,10 @@ public class GetSplitPaymentsDialog extends DialogFragment {
                 String casAmtStr = cashAmt.getText().toString();
                 String cardAmtStr = cardAmt.getText().toString();
                 String upiAmtStr = upiAmt.getText().toString();
-                Integer cashAmtI =casAmtStr.isEmpty() ? 0: Integer.valueOf(casAmtStr);
-                Integer cardAmtI =cardAmtStr.isEmpty()?0: Integer.valueOf(cardAmtStr);
-                Integer upiAmtI =upiAmtStr.isEmpty()?0: Integer.valueOf(upiAmtStr);
-                Integer totalReceived = cashAmtI+cardAmtI+upiAmtI;
+                Double cashAmtI =casAmtStr.isEmpty() ? 0d: Double.valueOf(casAmtStr);
+                Double cardAmtI =cardAmtStr.isEmpty()?0d: Double.valueOf(cardAmtStr);
+                Double upiAmtI =upiAmtStr.isEmpty()?0d: Double.valueOf(upiAmtStr);
+                Double totalReceived = cashAmtI+cardAmtI+upiAmtI;
                 if(totalReceived.equals(BillAmount)){
                     dismiss();
                     if(CommonUtil.isMobileDevice){

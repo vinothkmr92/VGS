@@ -224,7 +224,7 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
                 "OK",
                 v -> {
                     // Put your retry logic here
-                }
+                },null
         );
     }
 

@@ -157,7 +157,7 @@ public class ReportFragment extends Fragment implements View.OnClickListener {
                         getActivity().finish();
                         System.exit(0);
                     }
-                }
+                },null
         );
     }
 

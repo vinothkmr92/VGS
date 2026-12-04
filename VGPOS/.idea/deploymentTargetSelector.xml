@@ -26,10 +26,10 @@
       </SelectionState>
       <SelectionState runConfigName="main">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-05-22T11:31:06.720425Z">
+        <DropdownSelection timestamp="2026-12-04T06:24:22.934552400Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="PhysicalDevice" identifier="serial=NMS211XE5446E0278" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\vinot\.android\avd\Pixel_10_Pro_XL.avd" />
             </handle>
           </Target>
         </DropdownSelection>

@@ -5,7 +5,9 @@ import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.icu.text.NumberFormat;
 import android.os.Bundle;
+import android.text.InputFilter;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,6 +25,8 @@ import androidx.fragment.app.DialogFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.radiobutton.MaterialRadioButton;
 
+import java.util.Locale;
+
 public class GetPaymentDetails extends DialogFragment {
     private EditText payingAmt;
     private TextView memView;
@@ -31,6 +35,7 @@ public class GetPaymentDetails extends DialogFragment {
     private MaterialRadioButton cardRadioBtn;
     public String memberName;
     public Integer memID;
+    public Double outStanding;
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
@@ -54,16 +59,26 @@ public class GetPaymentDetails extends DialogFragment {
                     String amt = payingAmt.getText().toString();
                     Double amtToPay = convertToDouble(amt);
                     if(amtToPay>0){
-                        String paymentMode = cashRadioBtn.isChecked() ? "CASH": cardRadioBtn.isChecked()?"CARD": "UPI";
-                        CollectionFragment dn = (CollectionFragment)getParentFragment();
-                        dn.getPaymentInfo(memID,paymentMode,amtToPay);
+                        if(amtToPay<=outStanding){
+                            String paymentMode = cashRadioBtn.isChecked() ? "CASH": cardRadioBtn.isChecked()?"CARD": "UPI";
+                            CollectionFragment dn = (CollectionFragment)getParentFragment();
+                            dn.getPaymentInfo(memID,paymentMode,amtToPay);
+                        }
+                        else{
+                            NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+                            formatter.setMaximumFractionDigits(2);
+                            String symbol = formatter.getCurrency().getSymbol();
+                            String sot = formatter.format(outStanding).replace(symbol,symbol+" ");
+                            showCustomDialog(SnackbarHelper.Type.WARNING,"Amount should be less than or equal to "+sot);
+                        }
                     }
                     else {
-                        showCustomDialog("Warning","Please enter valid amount to pay");
+                        showCustomDialog(SnackbarHelper.Type.WARNING,"Please enter valid amount to pay");
                     }
                 });
         memView = view.findViewById(R.id.memidandno);
         payingAmt = view.findViewById(R.id.paymentAmt);
+        payingAmt.setFilters(new InputFilter[]{new DecimalDigitsInputFilter(10, 2)});
         cashRadioBtn = view.findViewById(R.id.cashRadioBtn);
         upiRadioBtn = view.findViewById(R.id.upiRadioBtn);
         cardRadioBtn = view.findViewById(R.id.cardRadioBtn);
@@ -109,14 +124,15 @@ public class GetPaymentDetails extends DialogFragment {
         }
         return doubleValue;
     }
-    public void showCustomDialog(String title,String Message) {
-        new MaterialAlertDialogBuilder(getContext())
-                .setTitle(title)
-                .setMessage(Message)
-                .setCancelable(false)
-                .setPositiveButton("Ok", (dialog, which) -> {
-                    // Positive action
-                })
-                .show();
+    public void showCustomDialog(SnackbarHelper.Type snackType,String Message) {
+        SnackbarHelper.show(
+                getView(),
+                Message,
+                snackType,
+                "OK",
+                v -> {
+                    // Put your retry logic here
+                },null
+        );
     }
 }

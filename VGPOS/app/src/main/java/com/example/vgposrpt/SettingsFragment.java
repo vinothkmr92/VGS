@@ -586,7 +586,8 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                     if(close){
                         GoLogin();
                     }
-                }
+                },
+                null
         );
     }
     public  void  SaveSettings(){
@@ -676,7 +677,21 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
             CommonUtil.printer = printer;
             CommonUtil.defBranch = brCode;
             sharedpreferences.commit();
-            showCustomDialog(SnackbarHelper.Type.INFO,"Successfully saved Settings Details",true);
+            SnackbarHelper.show(
+                    getView(),
+                    "Successfully saved Settings Details",
+                    SnackbarHelper.Type.INFO,
+                    null,
+                    null,
+                    new Snackbar.Callback(){
+                        @Override
+                        public void onDismissed(Snackbar transientBottomBar, int event) {
+                            super.onDismissed(transientBottomBar, event);
+                            // Triggered when the Snackbar is dismissed
+                            GoLogin();
+                        }
+                    }
+            );
         }
     }
 

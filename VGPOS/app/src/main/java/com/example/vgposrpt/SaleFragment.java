@@ -335,7 +335,7 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
                 v -> {
                     // Put your retry logic here
 
-                }
+                },null
         );
     }
 
@@ -391,7 +391,7 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
         }
         Double billAmt = productCart.size()>0 ? productCart.stream().mapToDouble(c->c.getAmount()).sum() :0d;
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-        formatter.setMaximumFractionDigits(0);
+        formatter.setMaximumFractionDigits(2);
         String symbol = formatter.getCurrency().getSymbol();
         totalAmt.setText(formatter.format(billAmt).replace(symbol,symbol+" "));
         latestQty = pr.getQty();
@@ -412,7 +412,7 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
         TextView prQty = view.findViewById(R.id.saleItemQty);
         prName.setText(pr.getProductName());
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-        formatter.setMaximumFractionDigits(0);
+        formatter.setMaximumFractionDigits(2);
         String symbol = formatter.getCurrency().getSymbol();
         prPrice.setText(formatter.format(pr.getPrice()).replace(symbol,symbol+" "));
         Integer qty = pr.getQty()!=null ? pr.getQty():0;
@@ -473,7 +473,7 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
         try {
             Double billAmt = productCart.stream().mapToDouble(c->c.getAmount()).sum();
             GetSplitPaymentsDialog paymentsDialog = new GetSplitPaymentsDialog();
-            paymentsDialog.BillAmount = billAmt.intValue();
+            paymentsDialog.BillAmount = billAmt;
             paymentsDialog.show(getChildFragmentManager(),"");
         }catch (Exception ex){
             showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage().toString());
@@ -493,15 +493,14 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
                 break;
         }
     }
-    public void getSplitPayments(Integer cashAmt,Integer cardAmt,Integer upiAmt){
+    public void getSplitPayments(Double cashAmt,Double cardAmt,Double upiAmt){
         try{
             BillDetails bd = new BillDetails();
             bd.branchCode = CommonUtil.defBranch;
             bd.billProducts = productCart;
             Double billAmt = productCart.stream().mapToDouble(c->c.getAmount()).sum();
-            bd.BillAmount = (int) Math.round(billAmt);
+            bd.BillAmount = billAmt;
             bd.billUser = CommonUtil.loggedinUser;
-
             bd.CashAmt = cashAmt;
             bd.CardAmt = cardAmt;
             bd.UpiAmt = upiAmt;
@@ -517,7 +516,7 @@ public class SaleFragment extends Fragment implements View.OnClickListener {
             bd.branchCode = CommonUtil.defBranch;
             bd.billProducts = productCart;
             Double billAmt = productCart.stream().mapToDouble(c->c.getAmount()).sum();
-            bd.BillAmount = (int) Math.round(billAmt);
+            bd.BillAmount = billAmt;
             bd.billUser = CommonUtil.loggedinUser;
             bd.paymentMode = paymentMode;
             switch (paymentMode){

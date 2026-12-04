@@ -226,7 +226,7 @@
                                 android:focusable="true"
                                 android:textColor="@color/Black"
                                 android:textSize="15dp"
-                                android:inputType="number"
+                                android:inputType="numberDecimal"
                                 android:textAlignment="center"
                                 android:selectAllOnFocus="true"
                                 android:textStyle="bold"

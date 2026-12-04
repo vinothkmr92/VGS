@@ -59,7 +59,7 @@ public class ViewProductsActivity extends AppCompatActivity {
                     // Put your retry logic here
                     finish();
                     System.exit(0);
-                }
+                },null
         );
     }
     private void addCard(ProductsSummary sr){

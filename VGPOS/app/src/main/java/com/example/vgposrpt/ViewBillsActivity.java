@@ -163,7 +163,7 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
                     // Put your retry logic here
                     finish();
                     System.exit(0);
-                }
+                },null
         );
     }
     private  void GetDefaultDate(){
@@ -389,12 +389,12 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
                         BillDetails bd = new BillDetails();
                         bd.MemberID = rs.getInt("Member_ID");
                         bd.billUser = rs.getString("User_Name");
-                        bd.BillAmount = sale.Bill_Amount.intValue();
+                        bd.BillAmount = sale.Bill_Amount;
                         bd.BillNo = sale.Bill_No;
                         bd.billDate = sale.Bill_Date;
-                        bd.CashAmt = sale.Cash_Amount.intValue();
-                        bd.CardAmt = sale.Card_Amount.intValue();
-                        bd.UpiAmt = sale.Upi_Amount.intValue();
+                        bd.CashAmt = sale.Cash_Amount;
+                        bd.CardAmt = sale.Card_Amount;
+                        bd.UpiAmt = sale.Upi_Amount;
                         bd.branchCode = rs.getInt("Branch_Code");
                         bd.counter = rs.getString("Counter_ID");
                         Customer cn = CommonUtil.customers.stream().filter(c->c.MemberID==bd.MemberID).findFirst().orElse(null);
