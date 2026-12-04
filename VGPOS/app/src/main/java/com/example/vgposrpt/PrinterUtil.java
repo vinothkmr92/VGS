@@ -432,7 +432,7 @@ public class PrinterUtil {
             posPtr.lineFeed(1);
             posPtr.printNormal("Payment Mode: "+billDetail.paymentMode+"\n");
         }
-        totalAmt = billAmt;
+        totalAmt = Math.round(billAmt);
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
         formatter.setMaximumFractionDigits(0);
         String symbol = formatter.getCurrency().getSymbol();
