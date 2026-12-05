@@ -2,6 +2,7 @@ package com.example.vgposrpt;
 
 import android.graphics.Color;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -36,12 +37,13 @@ public class SnackbarHelper {
         // Set background color
         View snackbarView = snackbar.getView();
         snackbarView.setBackgroundColor(Color.WHITE);
-
+        snackbarView.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
         // Attach icon to the internal TextView
         TextView textView = snackbarView.findViewById(com.google.android.material.R.id.snackbar_text);
         textView.setCompoundDrawablesWithIntrinsicBounds(type.iconRes, 0, 0, 0);
         textView.setCompoundDrawablePadding(16);
         textView.setTextColor(type.bgColor);
+        textView.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
 
         // Configure the action button if provided
         if (actionText != null && actionListener != null) {

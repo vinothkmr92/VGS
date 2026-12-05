@@ -57,6 +57,8 @@ import java.util.stream.Collectors;
 
 public class QuickSaleFragment extends Fragment implements View.OnClickListener {
 
+    TextView viewOutAmt;
+    LinearLayout outstandinglyout;
     Dialog itemSearchdialog;
     Dialog dialog;
     TextView billNoTxtView;
@@ -94,6 +96,8 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             prTrackingIDEditText = view.findViewById(R.id.quickSaleTrackingID);
             prQtyEditText = view.findViewById(R.id.quickSaleQty);
             billNoTxtView = view.findViewById(R.id.txtBillNo);
+            outstandinglyout = view.findViewById(R.id.outamtlayout);
+            viewOutAmt = view.findViewById(R.id.outAmt);
             productCart = new ArrayList<>();
             prPriceEditText.setFilters(new InputFilter[]{new DecimalDigitsInputFilter(10, 2)});
             prPriceEditText.setOnEditorActionListener((v, actionId, event) -> {
@@ -271,7 +275,13 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                             // when item selected from list
                             // set selected item on textView
                             searchCustomer.setText(adapter.getItem(position).toString());
-
+                            String member = searchCustomer.getText().toString();
+                            if(!member.isEmpty()){
+                                String[] mc = member.split("-");
+                                int mid = GetMemberID(mc[0],mc[1]);
+                                outstandinglyout.setVisibility(mid>0 ? View.VISIBLE:View.GONE);
+                                new GetOutStandingAmt().execute(mid);
+                            }
                             // Dismiss dialog
                             dialog.dismiss();
                         }
@@ -666,6 +676,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                 break;
         }
     }
+
     public class CheckTrackingID extends  AsyncTask<Product,String,String>{
         Boolean isSuccess = false;
         String error = "";
@@ -791,6 +802,61 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                 dialog.hide();
             }
         }
+        private void LoadProducts() {
+            try {
+                ArrayList<Product> products = new ArrayList<>();
+                String productquery = "SELECT P.PPWT,P.MRP,P.BRANCH_CODE,P.PRODUCT_ID,P.PRODUCT_DESCRIPTION,P.SELLING_PRICE,C.Category_Name,s.Supplier_Name,st.available_quantity as av FROM PRODUCTS p,\n" +
+                        "(SELECT S.AVAILABLE_QUANTITY,A.* FROM Stocks S,(SELECT PRODUCT_ID,BRANCH_CODE,MAX(UPDATED_DATE) AS DT FROM \n" +
+                        "STOCKS GROUP BY PRODUCT_ID,BRANCH_CODE) A WHERE S.PRODUCT_ID=A.PRODUCT_ID AND A.BRANCH_CODE=S.BRANCH_CODE AND \n" +
+                        "S.UPDATED_DATE=A.DT) st,Category c,Suppliers s where c.Category_ID=p.CATEGORY_ID and \n" +
+                        "s.Supplier_ID=p.SUPPLIER_ID and st.product_id=p.product_id and \n" +
+                        "st.branch_code=p.branch_code AND P.BRANCH_CODE=" + CommonUtil.defBranch;
+                Statement stmt = con.createStatement();
+                ResultSet productResults = stmt.executeQuery(productquery);
+                while (productResults.next()) {
+                    Product pr = new Product();
+                    pr.setBranchCode(productResults.getInt("BRANCH_CODE"));
+                    pr.setProductID(productResults.getString("PRODUCT_ID"));
+                    pr.setProductName(productResults.getString("PRODUCT_DESCRIPTION"));
+                    pr.setPrice(productResults.getDouble("SELLING_PRICE"));
+                    pr.setMRP(productResults.getDouble("MRP"));
+                    pr.setPurchasedPrice(productResults.getDouble("PPWT"));
+                    pr.setCategory(productResults.getString("Category_Name"));
+                    pr.setSupplierName(productResults.getString("Supplier_Name"));
+
+                    if (pr.getCategory().isEmpty()) {
+                        pr.setCategory("GENERAL");
+                    }
+                    if (pr.getSupplierName().isEmpty()) {
+                        pr.setSupplierName("OWN");
+                    }
+                    pr.setQty(1);
+                    products.add(pr);
+                    isSuccess = true;
+                }
+                productResults.close();
+
+                for (Product p : products) {
+                    String query = "SELECT BATCH_NO FROM PRODUCT_BATCH_DETAILS WHERE BRANCH_CODE=" + p.getBranchCode() + " AND PRODUCT_ID='" + p.getProductID() + "' AND AVAILABLE_QUANTITY>0";
+                    ResultSet r = stmt.executeQuery(query);
+                    if (r.next()) {
+                        p.setBatchNo(r.getString("BATCH_NO"));
+                    }
+                    r.close();
+                    if (p.getBatchNo().isEmpty()) {
+                        p.setBatchNo(String.valueOf(p.getMRP()));
+                    }
+                }
+                productResults.close();
+                stmt.close();
+                CommonUtil.productsFull=fullProducts = products;
+                CommonUtil.categories = new ArrayList<>(products.stream().map(j -> j.getCategory()).distinct().collect(Collectors.toList()));
+            }
+            catch (Exception e)
+            {
+                Log.e("ERROR",e.getMessage());
+            }
+        }
         @Override
         protected Integer doInBackground(String... params) {
             Integer billNo = 0;
@@ -807,6 +873,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                     }
                     billNoRs.close();
                     billNo++;
+                    LoadProducts();
                     isSuccess = true;
                 }
             }
@@ -889,6 +956,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             s.close();
             return qty;
         }
+
         private boolean UpdateStocks(Product pr) throws SQLException {
             boolean isDone = false;
             Double avQty = GetAvailableQty(pr.getProductID(),pr.getBranchCode());
@@ -978,10 +1046,25 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             }
             return updated;
         }
+        private Double GetOutstandingAmt(Integer memberID){
+            Double outAmt=0d;
+            try{
+                String query = String.format("SELECT PENDING_AMT FROM MEMBERS WHERE MEMBER_ID=%d",memberID);
+                Statement stmt = con.createStatement();
+                ResultSet rs = stmt.executeQuery(query);
+                if(rs.next()){
+                    outAmt = rs.getDouble("PENDING_AMT");
+                }
+                rs.close();
+            }
+            catch(Exception e){
+                Log.e("ERROR",e.getMessage());
+            }
+            return outAmt;
+        }
         private void ProcessPayments(String mode,Double amount,Integer billNo,Date billDate){
             if(amount<=0)
                 return;
-
             MemberPayment m = new MemberPayment();
             m.MemberID = billDetails.MemberID;
             m.PaymentMode = mode;
@@ -1053,6 +1136,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                             Statement stm = con.createStatement();
                             stm.execute("UPDATE Members SET PENDING_AMT = P.BAL FROM (SELECT MEMBER_ID,ROUND(SUM(BILL_AMMOUNT-(BILL_AMMOUNT*(DISCOUNT/100))) -(SUM(CASH_RECEIVED)+SUM(CARD_RECEIVED)+SUM(COUPON_RECEIVED)+SUM(POINTS_AMOUNT)+SUM(SaleReturn_Amount)),2) BAL FROM SALE WHERE BILL_STATUS='CLOSE'  GROUP BY Member_ID) as P where p.Member_ID = Members.Member_ID");
                             stm.close();
+                            billDetails.OutStandingAmt = GetOutstandingAmt(billDetails.MemberID);
                         }
                         for (Product p:billDetails.billProducts) {
                             try{
@@ -1152,7 +1236,13 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                             // when item selected from list
                             // set selected item on textView
                             searchCustomer.setText(adapter.getItem(position).toString());
-
+                            String member = searchCustomer.getText().toString();
+                            if(!member.isEmpty()){
+                                String[] mc = member.split("-");
+                                int mid = GetMemberID(mc[0],mc[1]);
+                                outstandinglyout.setVisibility(mid>0 ? View.VISIBLE:View.GONE);
+                                new GetOutStandingAmt().execute(mid);
+                            }
                             // Dismiss dialog
                             dialog.dismiss();
                         }
@@ -1184,51 +1274,6 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                     }
                     CommonUtil.customers = customers;
                     cq.close();
-                    ArrayList<Product> products = new ArrayList<>();
-                    String productquery = "SELECT P.PPWT,P.MRP,P.BRANCH_CODE,P.PRODUCT_ID,P.PRODUCT_DESCRIPTION,P.SELLING_PRICE,C.Category_Name,s.Supplier_Name,st.available_quantity as av FROM PRODUCTS p,\n" +
-                            "(SELECT S.AVAILABLE_QUANTITY,A.* FROM Stocks S,(SELECT PRODUCT_ID,BRANCH_CODE,MAX(UPDATED_DATE) AS DT FROM \n" +
-                            "STOCKS GROUP BY PRODUCT_ID,BRANCH_CODE) A WHERE S.PRODUCT_ID=A.PRODUCT_ID AND A.BRANCH_CODE=S.BRANCH_CODE AND \n" +
-                            "S.UPDATED_DATE=A.DT) st,Category c,Suppliers s where c.Category_ID=p.CATEGORY_ID and \n" +
-                            "s.Supplier_ID=p.SUPPLIER_ID and st.product_id=p.product_id and \n" +
-                            "st.branch_code=p.branch_code AND P.BRANCH_CODE="+CommonUtil.defBranch;
-                    ResultSet productResults = stmt.executeQuery(productquery);
-                    while (productResults.next())
-                    {
-                        Product pr = new Product();
-                        pr.setBranchCode(productResults.getInt("BRANCH_CODE"));
-                        pr.setProductID(productResults.getString("PRODUCT_ID"));
-                        pr.setProductName(productResults.getString("PRODUCT_DESCRIPTION"));
-                        pr.setPrice(productResults.getDouble("SELLING_PRICE"));
-                        pr.setMRP(productResults.getDouble("MRP"));
-                        pr.setPurchasedPrice(productResults.getDouble("PPWT"));
-                        pr.setCategory(productResults.getString("Category_Name"));
-                        pr.setSupplierName(productResults.getString("Supplier_Name"));
-
-                        if(pr.getCategory().isEmpty()){
-                            pr.setCategory("GENERAL");
-                        }
-                        if(pr.getSupplierName().isEmpty()){
-                            pr.setSupplierName("OWN");
-                        }
-                        pr.setQty(1);
-                        products.add(pr);
-                        isSuccess = true;
-                    }
-                    productResults.close();
-                    for (Product p:products) {
-                        String query = "SELECT BATCH_NO FROM PRODUCT_BATCH_DETAILS WHERE BRANCH_CODE="+p.getBranchCode()+" AND PRODUCT_ID='"+p.getProductID()+"' AND AVAILABLE_QUANTITY>0";
-                        ResultSet r = stmt.executeQuery(query);
-                        if(r.next()){
-                            p.setBatchNo(r.getString("BATCH_NO"));
-                        }
-                        r.close();
-                        if(p.getBatchNo().isEmpty()){
-                            p.setBatchNo(String.valueOf(p.getMRP()));
-                        }
-                    }
-                    productResults.close();
-                    CommonUtil.productsFull = products;
-                    CommonUtil.categories = new ArrayList<>(products.stream().map(j->j.getCategory()).distinct().collect(Collectors.toList()));
                     isSuccess = true;
                 }
             }
@@ -1238,6 +1283,77 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                 z = "Exceptions";
             }
             return z;
+        }
+    }
+    public class GetOutStandingAmt extends AsyncTask<Integer,String,Double> {
+        Boolean isSuccess = false;
+        String error = "";
+        private final ProgressDialog dialog = new ProgressDialog(getContext(),R.style.CustomProgressStyle);
+        ConnectionClass connectionClass = null;
+        Connection con = null;
+        @Override
+        protected void onPreExecute() {
+            connectionClass = new ConnectionClass(CommonUtil.SQL_SERVER,CommonUtil.DB,CommonUtil.USERNAME,CommonUtil.PASSWORD);
+            con = connectionClass.CONN();
+            dialog.setCanceledOnTouchOutside(false);
+            dialog.setCancelable(false);
+            dialog.setTitle("Loading");
+            dialog.setMessage("Please Wait...");
+            dialog.show();
+            super.onPreExecute();
+        }
+
+        @Override
+        protected void onPostExecute(Double outAmt) {
+            if(isSuccess){
+                NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+                formatter.setMaximumFractionDigits(2);
+                String symbol = formatter.getCurrency().getSymbol();
+                viewOutAmt.setText(formatter.format(outAmt).replace(symbol,symbol+" "));
+            }
+            else {
+                if(dialog.isShowing()){
+                    dialog.hide();
+                }
+                if(!error.isEmpty()){
+                    SnackbarHelper.show(
+                            getView(),
+                            error,
+                            SnackbarHelper.Type.ERROR,
+                            "OK",
+                            v -> {
+                                // Put your retry logic here
+                            },null
+                    );
+                }
+            }
+            if(dialog.isShowing()){
+                dialog.hide();
+            }
+        }
+        @Override
+        protected Double doInBackground(Integer... params) {
+            Double outAmt = 0d;
+            try {
+                if (con == null) {
+                    error = "Database Connection Failed";
+                } else {
+                    String query = String.format("SELECT PENDING_AMT FROM MEMBERS WHERE MEMBER_ID=%d",params[0]);
+                    Statement stmt = con.createStatement();
+                    ResultSet rs = stmt.executeQuery(query);
+                    if(rs.next()){
+                        outAmt = rs.getDouble("PENDING_AMT");
+                    }
+                    rs.close();
+                    isSuccess = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                isSuccess = false;
+                error = "Exceptions"+ex.getMessage();
+            }
+            return outAmt;
         }
     }
 }

@@ -54,6 +54,18 @@
                 android:inputType="none"></AutoCompleteTextView>
         </com.google.android.material.textfield.TextInputLayout>
         <TextView
+            android:id="@+id/viewBillMember"
+            android:layout_width="match_parent"
+            android:layout_columnSpan="4"
+            android:layout_height="wrap_content"
+            android:textAlignment="center"
+            android:textSize="20dp"
+            android:padding="15dp"
+            android:background="@android:drawable/editbox_background"
+            android:drawableEnd="@drawable/ic_baseline_keyboard_arrow_down_24"
+            android:hint="Select Customer"
+            android:textColor="@color/Black" />
+        <TextView
             android:id="@+id/viewBillsFrmDate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

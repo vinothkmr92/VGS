@@ -2,19 +2,28 @@ package com.example.vgposrpt;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
+import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.icu.text.NumberFormat;
 import android.os.AsyncTask;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.DatePicker;
+import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -44,6 +53,8 @@ import java.util.stream.Collectors;
 
 public class ViewBillsActivity extends AppCompatActivity implements View.OnClickListener {
 
+    Dialog dialog;
+    TextView searchCustomer;
     AutoCompleteTextView autoCompleteTextView;
     TextInputLayout txtBranch;
     TextInputLayout txtUser;
@@ -68,6 +79,7 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
             toDateTextView = findViewById(R.id.viewBillsToDate);
             salesRptContainer = findViewById(R.id.viewBillsContainer);
             salesrptScrollview = findViewById(R.id.billsScrollView);
+            searchCustomer = findViewById(R.id.viewBillMember);
             txtBranch = findViewById(R.id.br);
             txtUser = findViewById(R.id.viewBillUser);
             txtUser.setEnabled(CommonUtil.loggedinUserRoleID>1);
@@ -122,6 +134,63 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
                     new GetSales().execute("");
                 }
             });
+            searchCustomer.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    // Initialize dialog
+                    dialog=new Dialog(ViewBillsActivity.this);
+
+                    // set custom dialog
+                    dialog.setContentView(R.layout.dialog_searchable_spinner);
+
+                    // set custom height and width
+                    dialog.getWindow().setLayout(ViewGroup.LayoutParams.FILL_PARENT,ViewGroup.LayoutParams.FILL_PARENT);
+
+                    // set transparent background
+                    dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+
+                    // show dialog
+                    dialog.show();
+
+                    // Initialize and assign variable
+                    EditText editText=dialog.findViewById(R.id.edit_text);
+                    ListView listView=dialog.findViewById(R.id.list_view);
+
+                    // Initialize array adapter
+                    ArrayAdapter<Customer> adapter=new ArrayAdapter<>(ViewBillsActivity.this, android.R.layout.simple_list_item_1,CommonUtil.customers);
+
+                    // set adapter
+                    listView.setAdapter(adapter);
+                    editText.addTextChangedListener(new TextWatcher() {
+                        @Override
+                        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+
+                        }
+
+                        @Override
+                        public void onTextChanged(CharSequence s, int start, int before, int count) {
+                            adapter.getFilter().filter(s);
+                        }
+
+                        @Override
+                        public void afterTextChanged(Editable s) {
+
+                        }
+                    });
+
+                    listView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+                        @Override
+                        public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
+                            // when item selected from list
+                            // set selected item on textView
+                            searchCustomer.setText(adapter.getItem(position).toString());
+                            // Dismiss dialog
+                            dialog.dismiss();
+                            new GetSales().execute("");
+                        }
+                    });
+                }
+            });
             new GetSales().execute("");
             ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
                 Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
@@ -133,6 +202,11 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
         catch (Exception ex){
             showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage(),true);
         }
+    }
+    private Integer GetMemberID(String memberName,String mobileNumber){
+        Customer cn = CommonUtil.customers.stream().filter(c->c.MobileNumber.equals(mobileNumber) && c.MemberName.equals(memberName)).findFirst().orElse(null);
+        Integer memid = cn!=null ? cn.MemberID:0;
+        return memid;
     }
     public static ViewBillsActivity getInstance(){
         return instance;
@@ -241,6 +315,7 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
         TextView billno = view.findViewById(R.id.billsCard_billNo);
         TextView billDate = view.findViewById(R.id.billsCard_billDate);
         TextView billAmt = view.findViewById(R.id.billsCard_billAmt);
+        TextView memName = view.findViewById(R.id.billsCard_memberName);
         boolean print = !CommonUtil.PrintOption.equalsIgnoreCase("NONE");
         Button reprintBtn = view.findViewById(R.id.reprintBill);
         reprintBtn.setTag(sr);
@@ -268,6 +343,8 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
         String symbol = formatter.getCurrency().getSymbol();
         String moneyString = formatter.format(sr.Bill_Amount).replace(symbol,symbol+" ");
         billAmt.setText(moneyString);
+        String me = sr.billDetails.MemberName.isEmpty()?"UNKNOWN":sr.billDetails.MemberName;
+        memName.setText(me);
         salesRptContainer.addView(view);
     }
     public void  LoadSalesViews(ArrayList<Sale> sales){
@@ -286,6 +363,7 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
     {
         String frmDate = frmDateTextView.getText().toString();
         String toDate = toDateTextView.getText().toString();
+        Integer memberID = 0;
         int branchCode = GetSelectedBranchCode();
         Boolean isSuccess = false;
         String error = "";
@@ -304,6 +382,11 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
             }
             if(toDate.contains("Sept")){
                 toDate = toDate.replace("Sept","Sep");
+            }
+            String selectedMember = searchCustomer.getText().toString();
+            if(!selectedMember.isEmpty()){
+                String[] mc = searchCustomer.getText().toString().split("-");
+                memberID= GetMemberID(mc[0],mc[1]);
             }
             dialog.setCanceledOnTouchOutside(false);
             dialog.setCancelable(false);
@@ -358,7 +441,22 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
 
             return prlist;
         }
-
+        private Double GetOutstandingAmt(Integer memberID){
+            Double outAmt=0d;
+            try{
+                String query = String.format("SELECT PENDING_AMT FROM MEMBERS WHERE MEMBER_ID=%d",memberID);
+                Statement stmt = con.createStatement();
+                ResultSet rs = stmt.executeQuery(query);
+                if(rs.next()){
+                    outAmt = rs.getDouble("PENDING_AMT");
+                }
+                rs.close();
+            }
+            catch(Exception e){
+                Log.e("ERROR",e.getMessage());
+            }
+            return outAmt;
+        }
         @Override
         protected ArrayList<Sale> doInBackground(String... params) {
             ArrayList<Sale> sales = new ArrayList<>();
@@ -372,6 +470,9 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
                     }
                     if(!selectedUser.equals("ALL")){
                         query = query+String.format(" AND USER_NAME='%s' ",selectedUser);
+                    }
+                    if(memberID>0){
+                        query = query+String.format(" AND MEMBER_ID=%d ",memberID);
                     }
                     query = query+" ORDER BY Bill_Date DESC";
                     Statement stmt = con.createStatement();
@@ -400,6 +501,7 @@ public class ViewBillsActivity extends AppCompatActivity implements View.OnClick
                         Customer cn = CommonUtil.customers.stream().filter(c->c.MemberID==bd.MemberID).findFirst().orElse(null);
                         bd.MemberName = cn!=null ? cn.MemberName:"";
                         bd.billProducts = GetBillProducts(sale.Bill_No,sale.Bill_Date,bd.branchCode,bd.counter);
+                        bd.OutStandingAmt = GetOutstandingAmt(bd.MemberID);
                         sale.billDetails = bd;
                         sales.add(sale);
                         isSuccess = true;

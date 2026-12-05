@@ -208,6 +208,10 @@ public class PrinterUtil {
             posPtr.printNormal(ESC+"|lAUSER     : "+billDetail.billUser);
             posPtr.printNormal("\n");
         }
+        if(!billDetail.MemberName.isEmpty()){
+            posPtr.printNormal(ESC+"|lACUSTOMER : "+billDetail.MemberName);
+            posPtr.printNormal("\n");
+        }
         posPtr.printNormal(ESC+"|lADATE     : "+dateStr+"\n\n");
         posPtr.printNormal("----------------------------------------------\n");
         posPtr.printNormal(ESC+"|bC"+ESC+"|1C"+"ITEM NAME       QTY    MRP     PRICE    AMOUNT\n");
@@ -226,7 +230,7 @@ public class PrinterUtil {
             totalAmt+=amt;
             double mrpamt = mrpd*billDetail.billProducts.get(k).getQty();
             mrpTotalAmt+=mrpamt;
-            String amts=String.format("%.0f",amt);
+            String amts=String.format("%.2f",amt);
             qty = StringUtils.leftPad(qty,19);
             mrp = StringUtils.leftPad(mrp,7);
             price = StringUtils.leftPad(price,10);
@@ -247,14 +251,18 @@ public class PrinterUtil {
             posPtr.printNormal(line);
         }
         posPtr.printNormal("----------------------------------------------\n");
+        double billAmount = totalAmt;
+        if(billDetail.OutStandingAmt>0){
+            totalAmt = billDetail.OutStandingAmt;
+        }
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-        formatter.setMaximumFractionDigits(0);
+        formatter.setMaximumFractionDigits(2);
         String symbol = formatter.getCurrency().getSymbol();
         String totalamt = formatter.format(totalAmt).replace(symbol,symbol+" ");
         String mrptotalStr = formatter.format(mrpTotalAmt).replace(symbol,symbol+" ");
         discountAmt = mrpTotalAmt-totalAmt;
         String discountAmtStr = formatter.format(discountAmt).replace(symbol,symbol+" ");
-        String txttotal = "Grand Total  "+totalamt+"/-";
+        String txttotal = "Grand Total  "+totalamt+" ";
         String mrptxt = "MRP Total  "+mrptotalStr;
         String discountTxt = "Discount Amt  "+discountAmtStr;
         posPtr.lineFeed(1);
@@ -275,9 +283,21 @@ public class PrinterUtil {
             }
         }
         posPtr.lineFeed(1);
-        Bitmap bp = getMultiLangTextAsImage(txttotal,30, Typeface.DEFAULT);
+        if(billDetail.OutStandingAmt>0){
+            NumberFormat decimalFormatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+            decimalFormatter.setMaximumFractionDigits(2);
+            String symbo = decimalFormatter.getCurrency().getSymbol();
+            String billamtstr = decimalFormatter.format(billAmount).replace(symbo,"");
+            posPtr.printNormal(ESC+"|rABill Amount : "+billamtstr);
+            posPtr.printNormal("\n");
+            Double balAmt = totalAmt-billAmount;
+            String balAmtStr = decimalFormatter.format(balAmt).replace(symbo,"");
+            posPtr.printNormal(ESC+"|rABalance     : "+balAmtStr);
+            posPtr.printNormal("\n");
+        }
+        Bitmap bp = getTextAsImage(txttotal,30, Layout.Alignment.ALIGN_OPPOSITE);
         if(bp!=null){
-            posPtr.printBitmap(bp,1);
+            posPtr.printBitmap(bp,2);
         }
         else {
             posPtr.printNormal(ESC+"|rA"+ESC+"|bC"+ESC+"|2C"+txttotal+"\n");

@@ -16,6 +16,7 @@ public class BillDetails {
     public Integer BillNo=0;
     public Integer MemberID = 0;
     public String MemberName="";
+    public Double OutStandingAmt =0d;
     public Date billDate;
     public String paymentMode = "";
 }
