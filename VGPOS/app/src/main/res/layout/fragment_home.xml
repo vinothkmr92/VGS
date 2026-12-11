@@ -38,7 +38,6 @@
                         android:layout_width="match_parent"
                         android:textColor="@color/DarkBlue"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/orienta"
                         android:inputType="none"></AutoCompleteTextView>
                 </com.google.android.material.textfield.TextInputLayout>
                 <com.google.android.material.textfield.TextInputLayout
@@ -57,7 +56,6 @@
                         android:id="@+id/salesUsers"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/orienta"
                         android:textColor="@color/DarkBlue"
                         android:inputType="none"></AutoCompleteTextView>
                 </com.google.android.material.textfield.TextInputLayout>
@@ -70,7 +68,6 @@
                     android:layout_gravity="left"
                     android:background="@drawable/editdate"
                     android:drawableRight="@drawable/baseline_date_range_24"
-                    android:fontFamily="@font/orienta"
                     android:text="Date"
                     android:textColor="@color/DarkBlue"
                     android:padding="10dp"
@@ -84,7 +81,6 @@
                     android:layout_gravity="right"
                     android:background="@drawable/editdate"
                     android:drawableRight="@drawable/baseline_date_range_24"
-                    android:fontFamily="@font/orienta"
                     android:text="Date"
                     android:textColor="@color/DarkBlue"
                     android:padding="10dp"
@@ -115,8 +111,7 @@
                         android:text="Total Revenue"
                         android:textColor="@color/BlueViolet"
                         android:textSize="20dp"
-                        android:textStyle="bold"
-                        app:fontFamily="@font/orienta"></com.google.android.material.textview.MaterialTextView>
+                        android:textStyle="bold"></com.google.android.material.textview.MaterialTextView>
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/totalRevenueAmt"
@@ -126,8 +121,7 @@
                         android:text="0"
                         android:textColor="@color/Chocolate"
                         android:textSize="40dp"
-                        android:textStyle="bold"
-                        app:fontFamily="@font/orienta"></com.google.android.material.textview.MaterialTextView>
+                        android:textStyle="bold"></com.google.android.material.textview.MaterialTextView>
                 </GridLayout>
             </com.google.android.material.card.MaterialCardView>
             <LinearLayout
@@ -161,8 +155,7 @@
                             android:text="Cash Amt"
                             android:textColor="@color/Green"
                             android:textSize="20dp"
-                            android:textStyle="bold"
-                            app:fontFamily="@font/orienta"></com.google.android.material.textview.MaterialTextView>
+                            android:textStyle="bold"></com.google.android.material.textview.MaterialTextView>
 
                         <com.google.android.material.textview.MaterialTextView
                             android:id="@+id/cashAmt"
@@ -172,8 +165,7 @@
                             android:text="0"
                             android:textColor="@color/Green"
                             android:textSize="25dp"
-                            android:textStyle="bold"
-                            app:fontFamily="@font/orienta"></com.google.android.material.textview.MaterialTextView>
+                            android:textStyle="bold"></com.google.android.material.textview.MaterialTextView>
                     </GridLayout>
                 </com.google.android.material.card.MaterialCardView>
                 <com.google.android.material.card.MaterialCardView
@@ -201,8 +193,7 @@
                             android:text="Card Amt"
                             android:textColor="@color/Crimson"
                             android:textSize="20dp"
-                            android:textStyle="bold"
-                            app:fontFamily="@font/orienta"></com.google.android.material.textview.MaterialTextView>
+                            android:textStyle="bold"></com.google.android.material.textview.MaterialTextView>
 
                         <com.google.android.material.textview.MaterialTextView
                             android:id="@+id/cardAmt"
@@ -212,11 +203,9 @@
                             android:text="0"
                             android:textColor="@color/Crimson"
                             android:textSize="25dp"
-                            android:textStyle="bold"
-                            app:fontFamily="@font/orienta"></com.google.android.material.textview.MaterialTextView>
+                            android:textStyle="bold"></com.google.android.material.textview.MaterialTextView>
                     </GridLayout>
                 </com.google.android.material.card.MaterialCardView>
-
             </LinearLayout>
             <LinearLayout
                 android:layout_width="fill_parent"
@@ -249,8 +238,7 @@
                             android:text="UPI Amt"
                             android:textColor="@color/DarkMagenta"
                             android:textSize="20dp"
-                            android:textStyle="bold"
-                            app:fontFamily="@font/orienta"></com.google.android.material.textview.MaterialTextView>
+                            android:textStyle="bold"></com.google.android.material.textview.MaterialTextView>
 
                         <com.google.android.material.textview.MaterialTextView
                             android:id="@+id/upiAmt"
@@ -260,8 +248,46 @@
                             android:text="0"
                             android:textColor="@color/DarkMagenta"
                             android:textSize="25dp"
-                            android:textStyle="bold"
-                            app:fontFamily="@font/orienta"></com.google.android.material.textview.MaterialTextView>
+                            android:textStyle="bold"></com.google.android.material.textview.MaterialTextView>
+                    </GridLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="5dp"
+                    app:cardCornerRadius="15dp"
+                    app:cardElevation="5dp"
+                    android:id="@+id/creditAmtCard"
+                    android:visibility="gone"
+                    >
+                    <GridLayout
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:columnCount="1"
+                        android:padding="10dp"
+                        android:orientation="horizontal"
+                        >
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:drawableRight="@drawable/arrow_drop_down_24px"
+                            android:text="Credits"
+                            android:textColor="@color/DarkRed"
+                            android:textSize="20dp"
+                            android:textStyle="bold"></com.google.android.material.textview.MaterialTextView>
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/creditAmt"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:text="0"
+                            android:textColor="@color/DarkRed"
+                            android:textSize="25dp"
+                            android:textStyle="bold"></com.google.android.material.textview.MaterialTextView>
                     </GridLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -290,7 +316,6 @@
                     android:id="@+id/billscount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/orienta"
                     android:text="Total Bills:"
                     android:textColor="@color/Black"
                     android:textStyle="bold"
@@ -300,8 +325,8 @@
                     android:id="@+id/btnViewBills"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/orienta"
                     android:text="View Bills"
+                    android:drawableLeft="@drawable/inventory_2_24px"
                     android:visibility="invisible"></com.google.android.material.button.MaterialButton>
             </LinearLayout>
             <LinearLayout

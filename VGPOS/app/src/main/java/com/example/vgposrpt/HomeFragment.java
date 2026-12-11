@@ -38,6 +38,7 @@ import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.utils.ColorTemplate;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputLayout;
@@ -72,6 +73,8 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
     TextView txtViewCashAmt;
     TextView txtViewCardAmt;
     TextView txtViewUpiAmt;
+    TextView txtViewCreditAmt;
+    MaterialCardView creditAmtCard;
     TextView txtViewTotalBills;
     MaterialButton btnViewBills;
     AutoCompleteTextView autoCompleteTextView;
@@ -124,6 +127,8 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
             txtViewUpiAmt = view.findViewById(R.id.upiAmt);
             txtBranch = view.findViewById(R.id.salesbr);
             txtUser = view.findViewById(R.id.salesUser);
+            txtViewCreditAmt = view.findViewById(R.id.creditAmt);
+            creditAmtCard = view.findViewById(R.id.creditAmtCard);
             autoCompleteUserView = view.findViewById(R.id.salesUsers);
             frmDateTextView.setOnClickListener(this);
             toDateTextView.setOnClickListener(this);
@@ -300,8 +305,6 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
         }
         PieDataSet dataSet = new PieDataSet(pieEntires,"");
         dataSet.setColors(ColorTemplate.MATERIAL_COLORS);
-        Typeface typeface = ResourcesCompat.getFont(requireContext(), R.font.orienta);
-        dataSet.setValueTypeface(typeface);
         //dataSet.setDrawValues(false);
         dataSet.setValueTextSize(20);
         dataSet.setHighlightEnabled(true);
@@ -490,6 +493,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                     setupPieChart(cashamts,cardamts,upiamts);
                 }
                 CommonUtil.totalRevenueAmt = billamts;
+                Double credit = billamts-cashamts-cardamts-upiamts;
                 NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
                 formatter.setMaximumFractionDigits(0);
                 String symbol = formatter.getCurrency().getSymbol();
@@ -497,6 +501,8 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                 txtViewCashAmt.setText(formatter.format(cashamts).replace(symbol,symbol+" "));
                 txtViewCardAmt.setText(formatter.format(cardamts).replace(symbol,symbol+" "));
                 txtViewUpiAmt.setText(formatter.format(upiamts).replace(symbol,symbol+" "));
+                txtViewCreditAmt.setText(formatter.format(credit).replace(symbol,symbol+" "));
+                creditAmtCard.setVisibility(credit>0 ? View.VISIBLE:View.GONE);
             }
             if(dialog.isShowing()){
                 dialog.hide();
