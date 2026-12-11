@@ -4,11 +4,13 @@ import android.app.Dialog;
 import android.app.ProgressDialog;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.icu.text.NumberFormat;
 import android.os.AsyncTask;
 import android.os.Bundle;
 
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import android.text.Editable;
@@ -20,6 +22,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -42,10 +45,10 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
 
     TextView searchCustomer;
     TextView pendingAmtView;
-    private Button btnHistory;
     private Button btnPay;
     Dialog dialog;
     Double outAmount;
+    LinearLayout histLayout;
     public static CollectionFragment collectionFragmentInstance;
 
     public static CollectionFragment getInstance(){
@@ -60,9 +63,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
             searchCustomer = view.findViewById(R.id.collectionMember);
             pendingAmtView = view.findViewById(R.id.outAmt);
             btnPay = view.findViewById(R.id.btnPay);
-            btnHistory = view.findViewById(R.id.btnHist);
+            histLayout = view.findViewById(R.id.viewHist);
             collectionFragmentInstance = this;
-            btnHistory.setOnClickListener(this);
             btnPay.setOnClickListener(this);
             searchCustomer.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -239,6 +241,58 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
 
          }
     }
+    private void addHistoryCard(MemberPayment payment){
+        View view = getLayoutInflater().inflate(R.layout.cart_payments,null);
+        TextView paymentDate = view.findViewById(R.id.paidDate);
+        TextView paymentMode = view.findViewById(R.id.paymentMode);
+        TextView paidAmt = view.findViewById(R.id.paidAmt);
+        SimpleDateFormat format = new SimpleDateFormat("dd-MMM-yyyy hh:mm aaa",Locale.getDefault());
+        paymentDate.setText(format.format(payment.PaymentDate));
+        NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+        formatter.setMaximumFractionDigits(2);
+        String symbol = formatter.getCurrency().getSymbol();
+        String moneyString = formatter.format(payment.AmountPaid).replace(symbol,symbol+" ");
+        paidAmt.setText(moneyString);
+        paymentMode.setText(payment.PaymentMode);
+        int cashColor = ContextCompat.getColor(getContext(), R.color.DarkGreen);
+        int cardColor = ContextCompat.getColor(getContext(), R.color.MediumVioletRed);
+        int upiColor = ContextCompat.getColor(getContext(), R.color.DarkOrange);
+        paymentMode.setTextColor(payment.PaymentMode.equals("CASH")?cashColor:payment.PaymentMode.equals("CARD")?cardColor:upiColor);
+        histLayout.addView(view);
+    }
+    public void LoadHistoryViews(ArrayList<MemberPayment> payments){
+        try{
+            histLayout.removeAllViews();
+            TextView textView = new TextView(getContext());
+            textView.setText("PAYMENTS HISTORY");
+            textView.setTextSize(25f);
+            textView.setTextColor(Color.BLUE);
+            textView.setTypeface(textView.getTypeface(), Typeface.BOLD);
+            textView.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.setMargins(0, 8, 0, 8); // left, top, right, bottom in pixels
+            textView.setLayoutParams(params);
+            histLayout.addView(textView);
+            for (MemberPayment mp:
+                 payments) {
+                addHistoryCard(mp);
+            }
+        }
+        catch (Exception ex){
+            SnackbarHelper.show(
+                    getView(),
+                    "Error:"+ex.getMessage(),
+                    SnackbarHelper.Type.ERROR,
+                    "Ok",
+                    v -> {
+                        // Put your retry logic here
+                    },null
+            );
+        }
+    }
 
     public class GetOutStandingAmt extends AsyncTask<Integer,String,Double> {
         Boolean isSuccess = false;
@@ -246,6 +300,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
         private final ProgressDialog dialog = new ProgressDialog(getContext(),R.style.CustomProgressStyle);
         ConnectionClass connectionClass = null;
         Connection con = null;
+        ArrayList<MemberPayment> paymentsHist = new ArrayList<>();
         @Override
         protected void onPreExecute() {
             connectionClass = new ConnectionClass(CommonUtil.SQL_SERVER,CommonUtil.DB,CommonUtil.USERNAME,CommonUtil.PASSWORD);
@@ -266,6 +321,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 String symbol = formatter.getCurrency().getSymbol();
                 pendingAmtView.setText(formatter.format(outAmt).replace(symbol,symbol+" "));
                 outAmount = outAmt;
+                btnPay.setVisibility(outAmt>0?View.VISIBLE:View.GONE);
+                LoadHistoryViews(paymentsHist);
             }
             else {
                 if(dialog.isShowing()){
@@ -287,6 +344,36 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 dialog.hide();
             }
         }
+        public ArrayList<MemberPayment> GetPayments(Integer memberID){
+            ArrayList<MemberPayment> mpls = new ArrayList<>();
+            try{
+                String query = String.format("SELECT * FROM Members_PaymentDetails WHERE Member_ID=%d ORDER BY Payment_Date DESC",memberID);
+                Statement stmt = con.createStatement();
+                ResultSet rs = stmt.executeQuery(query);
+                while (rs.next()){
+                    MemberPayment mp = new MemberPayment();
+                    mp.MemberID = memberID;
+                    mp.AmountPaid = rs.getDouble("AMOUNT");
+                    mp.PaymentMode = rs.getString("PAYMENT_MODE");
+                    mp.BranchCode = rs.getInt("BRANCH_CODE");
+                    mp.PaymentID = rs.getInt("PAYMENT_ID");
+                    mp.BillDate = rs.getTimestamp("BILL_DATE");
+                    mp.BillNo = rs.getInt("BILL_NO");
+                    mp.CounterID = rs.getString("COUNTER_ID");
+                    mp.PaymentDate = rs.getTimestamp("PAYMENT_DATE");
+                    mp.ReceivedBy = rs.getString("RECEIVED_BY");
+                    mpls.add(mp);
+                }
+                rs.close();
+                stmt.close();
+            }
+            catch (Exception ex)
+            {
+                isSuccess = false;
+                error = "Exceptions"+ex.getMessage();
+            }
+            return mpls;
+        }
         @Override
         protected Double doInBackground(Integer... params) {
             Double outAmt = 0d;
@@ -301,6 +388,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                         outAmt = rs.getDouble("PENDING_AMT");
                     }
                     rs.close();
+                    paymentsHist = GetPayments(params[0]);
                     isSuccess = true;
                 }
             }

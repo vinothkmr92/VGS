@@ -12,4 +12,5 @@ public class MemberPayment {
     public Integer BillNo;
     public Date BillDate;
     public String CounterID;
+    public Date PaymentDate;
 }

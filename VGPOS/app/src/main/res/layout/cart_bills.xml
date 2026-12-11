@@ -23,9 +23,8 @@
                 android:columnCount="2"
                 android:orientation="horizontal"
                 android:background="@color/white"
-                android:padding="5dp"
+                android:padding="10dp"
                 >
-
                 <TextView
                     android:id="@+id/billsCard_billDate"
                     android:layout_width="wrap_content"

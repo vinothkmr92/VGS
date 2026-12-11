@@ -2,7 +2,8 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/Aquamarine">
    <LinearLayout
        android:layout_width="fill_parent"
        android:layout_height="wrap_content">
@@ -17,23 +18,27 @@
            <LinearLayout
                android:layout_width="fill_parent"
                android:layout_height="wrap_content"
+               android:padding="10dp"
                android:orientation="vertical">
            <LinearLayout
                android:layout_width="fill_parent"
-               android:layout_height="wrap_content">
+               android:layout_height="wrap_content"
+               android:background="@color/Coral">
                <TextView
                    android:layout_width="0dp"
                    android:layout_weight="0.3"
                    android:layout_height="wrap_content"
-                   android:textColor="@color/Black"
+                   android:textColor="@color/White"
                    android:textSize="20dp"
                    android:text="Date:"></TextView>
                <TextView
+                   android:id="@+id/paidDate"
                    android:layout_width="0dp"
                    android:layout_weight="0.5"
                    android:layout_height="wrap_content"
-                   android:textColor="@color/DarkBlue"
+                   android:textColor="@color/White"
                    android:textSize="20dp"
+                   android:textStyle="bold"
                    android:text="04-DEC-2026 09:56 PM"></TextView>
            </LinearLayout>
                <LinearLayout
@@ -45,10 +50,12 @@
                        android:layout_height="wrap_content"
                        android:textColor="@color/Black"
                        android:textSize="20dp"
-                       android:text="Payment Mode:"></TextView>
+                       android:text="Mode:"></TextView>
                    <TextView
+                       android:id="@+id/paymentMode"
                        android:layout_width="0dp"
                        android:layout_weight="0.5"
+                       android:textStyle="bold"
                        android:layout_height="wrap_content"
                        android:textColor="@color/DarkGreen"
                        android:textSize="20dp"
@@ -65,10 +72,11 @@
                        android:textSize="20dp"
                        android:text="Amount:"></TextView>
                    <TextView
+                       android:id="@+id/paidAmt"
                        android:layout_width="0dp"
                        android:layout_weight="0.5"
                        android:layout_height="wrap_content"
-                       android:textColor="@color/DarkMagenta"
+                       android:textColor="@color/DodgerBlue"
                        android:textSize="25dp"
                        android:textStyle="bold"
                        android:text="8,909"></TextView>

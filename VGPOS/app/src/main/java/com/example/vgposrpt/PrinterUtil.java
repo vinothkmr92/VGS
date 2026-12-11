@@ -251,28 +251,28 @@ public class PrinterUtil {
             posPtr.printNormal(line);
         }
         posPtr.printNormal("----------------------------------------------\n");
-        double billAmount = totalAmt;
+        double billAmount = Math.round(totalAmt);
         if(billDetail.OutStandingAmt>0){
-            totalAmt = billDetail.OutStandingAmt;
+            totalAmt = Math.round(billDetail.OutStandingAmt);
         }
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-        formatter.setMaximumFractionDigits(2);
+        formatter.setMaximumFractionDigits(0);
         String symbol = formatter.getCurrency().getSymbol();
         String totalamt = formatter.format(totalAmt).replace(symbol,symbol+" ");
         String mrptotalStr = formatter.format(mrpTotalAmt).replace(symbol,symbol+" ");
         discountAmt = mrpTotalAmt-totalAmt;
         String discountAmtStr = formatter.format(discountAmt).replace(symbol,symbol+" ");
-        String txttotal = "Grand Total  "+totalamt+" ";
+        String txttotal = "Grand Total  "+totalamt+"   ";
         String mrptxt = "MRP Total  "+mrptotalStr;
         String discountTxt = "Discount Amt  "+discountAmtStr;
         posPtr.lineFeed(1);
-        Bitmap mbp = getMultiLangTextAsImage(mrptxt,25, Typeface.DEFAULT);
+        /*Bitmap mbp = getMultiLangTextAsImage(mrptxt,25, Typeface.DEFAULT);
         if(mbp!=null){
             posPtr.printBitmap(mbp,0);
         }
         else {
             posPtr.printNormal(ESC+"|lA"+ESC+"|bC"+ESC+"|1C"+mrptxt+"\n");
-        }
+        }*/
         if(discountAmt>0){
             Bitmap dbp = getMultiLangTextAsImage(discountTxt,25, Typeface.DEFAULT);
             if(dbp!=null){
@@ -285,14 +285,14 @@ public class PrinterUtil {
         posPtr.lineFeed(1);
         if(billDetail.OutStandingAmt>0){
             NumberFormat decimalFormatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-            decimalFormatter.setMaximumFractionDigits(2);
+            decimalFormatter.setMaximumFractionDigits(0);
             String symbo = decimalFormatter.getCurrency().getSymbol();
             String billamtstr = decimalFormatter.format(billAmount).replace(symbo,"");
-            posPtr.printNormal(ESC+"|rABill Amount : "+billamtstr);
+            posPtr.printNormal(ESC+"|rABill Amount: "+billamtstr);
             posPtr.printNormal("\n");
-            Double balAmt = totalAmt-billAmount;
+            Double balAmt = (double) Math.round(totalAmt-billAmount);
             String balAmtStr = decimalFormatter.format(balAmt).replace(symbo,"");
-            posPtr.printNormal(ESC+"|rABalance     : "+balAmtStr);
+            posPtr.printNormal(ESC+"|rABalance: "+balAmtStr);
             posPtr.printNormal("\n");
         }
         Bitmap bp = getTextAsImage(txttotal,30, Layout.Alignment.ALIGN_OPPOSITE);

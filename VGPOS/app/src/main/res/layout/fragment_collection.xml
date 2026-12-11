@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-
     tools:context=".CollectionFragment">
     <LinearLayout
         android:layout_width="match_parent"
@@ -77,7 +76,7 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center">
+                    android:layout_gravity="right">
                 <com.google.android.material.button.MaterialButton
 
                     android:id="@+id/btnPay"
@@ -90,19 +89,7 @@
                     android:textColor="@color/White"
                     android:foreground="?android:attr/selectableItemBackground"
                     ></com.google.android.material.button.MaterialButton>
-                <com.google.android.material.button.MaterialButton
-                    android:layout_marginLeft="15dp"
-                    android:id="@+id/btnHist"
-                    android:visibility="gone"
-                    android:layout_gravity="center"
-                    android:drawableLeft="@drawable/baseline_history_24"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="History"
-                    android:backgroundTint="@color/Blue"
-                    android:textColor="@color/White"
-                    android:foreground="?android:attr/selectableItemBackground"
-                    ></com.google.android.material.button.MaterialButton>
+
                 </LinearLayout>
                 </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -118,4 +105,4 @@
             android:orientation="vertical">
         </LinearLayout>
     </ScrollView>
-</FrameLayout>
+</RelativeLayout>

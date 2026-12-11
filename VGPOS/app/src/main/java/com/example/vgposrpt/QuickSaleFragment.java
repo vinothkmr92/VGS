@@ -57,6 +57,7 @@ import java.util.stream.Collectors;
 
 public class QuickSaleFragment extends Fragment implements View.OnClickListener {
 
+    Double outStandingAmount;
     TextView viewOutAmt;
     LinearLayout outstandinglyout;
     Dialog itemSearchdialog;
@@ -517,8 +518,9 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             }
         }
         Double billAmt = productCart.size()>0 ? productCart.stream().mapToDouble(c->c.getAmount()).sum() :0d;
+        billAmt += outStandingAmount;
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-        formatter.setMaximumFractionDigits(0);
+        formatter.setMaximumFractionDigits(2);
         String symbol = formatter.getCurrency().getSymbol();
         totalAmt.setText(formatter.format(billAmt).replace(symbol,symbol+" "));
         latestQty = pr.getQty();
@@ -546,6 +548,7 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
             productCart.add(new Product(pr));
         }
         Double billAmt = productCart.size()>0 ? productCart.stream().mapToDouble(c->c.getAmount()).sum() :0d;
+        billAmt += outStandingAmount;
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
         formatter.setMaximumFractionDigits(2);
         String symbol = formatter.getCurrency().getSymbol();
@@ -570,6 +573,8 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
         prIDEditText.setText("");
         prQtyEditText.setText("");
         totalAmt.setText("0");
+        viewOutAmt.setText("0");
+        outstandinglyout.setVisibility(View.GONE);
         searchCustomer.setText("");
         new GetBillNo().execute();
     }
@@ -1306,12 +1311,14 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
         @Override
         protected void onPostExecute(Double outAmt) {
             if(isSuccess){
+                outStandingAmount = outAmt;
                 NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
                 formatter.setMaximumFractionDigits(2);
                 String symbol = formatter.getCurrency().getSymbol();
                 viewOutAmt.setText(formatter.format(outAmt).replace(symbol,symbol+" "));
             }
             else {
+                outStandingAmount = 0d;
                 if(dialog.isShowing()){
                     dialog.hide();
                 }
