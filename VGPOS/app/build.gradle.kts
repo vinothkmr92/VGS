@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.example.vgposrpt"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.vgposrpt"
@@ -44,6 +44,7 @@ android {
 
 dependencies {
 
+    implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.material)
     implementation(libs.activity)
