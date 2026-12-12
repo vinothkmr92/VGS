@@ -41,6 +41,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -929,6 +930,19 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                     }
                     else{
                         showCustomDialog(SnackbarHelper.Type.INFO,msg);
+                        try{
+                            ReceiptPdfGenerator gnd = new ReceiptPdfGenerator();
+                            File b = gnd.generateThermalPdf(getContext(),billDetails);
+                            String mobileNumber = "";
+                            if(billDetails.MemberID>0){
+                                Customer cn = CommonUtil.customers.stream().filter(c->c.MemberID==billDetails.MemberID).findFirst().orElse(null);
+                                mobileNumber = cn!=null ? cn.MobileNumber:"";
+                            }
+                            WhatsAppShareHelper.sharePdfToWhatsApp(getContext(),b,!mobileNumber.isEmpty()?"+91"+mobileNumber:"");
+                        }
+                        catch (Exception ex){
+                            showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());
+                        }
                         Cancel();
                     }
                 }

@@ -252,9 +252,8 @@ public class PrinterUtil {
         }
         posPtr.printNormal("----------------------------------------------\n");
         double billAmount = Math.round(totalAmt);
-        if(billDetail.OutStandingAmt>0){
-            totalAmt = Math.round(billDetail.OutStandingAmt);
-        }
+        totalAmt = billDetail.OutStandingAmt;
+
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
         formatter.setMaximumFractionDigits(0);
         String symbol = formatter.getCurrency().getSymbol();
@@ -273,15 +272,7 @@ public class PrinterUtil {
         else {
             posPtr.printNormal(ESC+"|lA"+ESC+"|bC"+ESC+"|1C"+mrptxt+"\n");
         }*/
-        if(discountAmt>0){
-            Bitmap dbp = getMultiLangTextAsImage(discountTxt,25, Typeface.DEFAULT);
-            if(dbp!=null){
-                posPtr.printBitmap(dbp,0);
-            }
-            else {
-                posPtr.printNormal(ESC+"|lA"+ESC+"|bC"+ESC+"|1C"+discountTxt+"\n");
-            }
-        }
+
         posPtr.lineFeed(1);
         if(billDetail.OutStandingAmt>0){
             NumberFormat decimalFormatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
@@ -290,7 +281,10 @@ public class PrinterUtil {
             String billamtstr = decimalFormatter.format(billAmount).replace(symbo,"");
             posPtr.printNormal(ESC+"|rABill Amount: "+billamtstr);
             posPtr.printNormal("\n");
-            Double balAmt = (double) Math.round(totalAmt-billAmount);
+            Double paidAmt = billDetail.CashAmt+billDetail.CardAmt+billDetail.UpiAmt;
+            Double pendingonBill = billAmount-paidAmt;
+            Double balance = billDetail.OutStandingAmt-pendingonBill;
+            Double balAmt = balance;
             String balAmtStr = decimalFormatter.format(balAmt).replace(symbo,"");
             posPtr.printNormal(ESC+"|rABalance: "+balAmtStr);
             posPtr.printNormal("\n");
@@ -333,8 +327,7 @@ public class PrinterUtil {
         try{
             TextPaint mPaint = new TextPaint();
             mPaint.setColor(Color.BLACK);
-            Typeface typeface = ResourcesCompat.getFont(context,R.font.orienta);
-            Typeface boldTypeface = Typeface.create(typeface,Typeface.BOLD);
+            Typeface boldTypeface = Typeface.create(Typeface.MONOSPACE,Typeface.BOLD);
             mPaint.setTypeface(boldTypeface);
             mPaint.setTextSize(textSize);
             int widthm = CommonUtil.ReceiptSize.equals("2") ? 380:600;

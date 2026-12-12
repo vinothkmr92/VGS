@@ -13,4 +13,5 @@ public class MemberPayment {
     public Date BillDate;
     public String CounterID;
     public Date PaymentDate;
+    public String MemberName;
 }

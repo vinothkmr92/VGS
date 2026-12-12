@@ -29,8 +29,8 @@
                    android:layout_weight="0.3"
                    android:layout_height="wrap_content"
                    android:textColor="@color/White"
-                   android:textSize="20dp"
-                   android:text="Date:"></TextView>
+                   android:textSize="15dp"
+                   android:text="Date"></TextView>
                <TextView
                    android:id="@+id/paidDate"
                    android:layout_width="0dp"
@@ -49,8 +49,8 @@
                        android:layout_weight="0.3"
                        android:layout_height="wrap_content"
                        android:textColor="@color/Black"
-                       android:textSize="20dp"
-                       android:text="Mode:"></TextView>
+                       android:textSize="15dp"
+                       android:text="Mode"></TextView>
                    <TextView
                        android:id="@+id/paymentMode"
                        android:layout_width="0dp"
@@ -69,8 +69,8 @@
                        android:layout_weight="0.3"
                        android:layout_height="wrap_content"
                        android:textColor="@color/Black"
-                       android:textSize="20dp"
-                       android:text="Amount:"></TextView>
+                       android:textSize="15dp"
+                       android:text="Amount"></TextView>
                    <TextView
                        android:id="@+id/paidAmt"
                        android:layout_width="0dp"

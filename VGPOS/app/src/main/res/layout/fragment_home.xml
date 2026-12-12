@@ -311,7 +311,6 @@
                 android:gravity="center"
                 android:orientation="vertical"
                 android:layout_below="@id/chartlayout">
-
                 <TextView
                     android:id="@+id/billscount"
                     android:layout_width="wrap_content"
@@ -321,13 +320,27 @@
                     android:textStyle="bold"
                     android:visibility="invisible">
                 </TextView>
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnViewBills"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
-                    android:text="View Bills"
-                    android:drawableLeft="@drawable/inventory_2_24px"
-                    android:visibility="invisible"></com.google.android.material.button.MaterialButton>
+                    android:padding="5dp">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnViewBills"
+                        android:layout_width="0dp"
+                        android:layout_weight="0.4"
+                        android:layout_height="wrap_content"
+                        android:text="View Bills"
+                        android:drawableLeft="@drawable/inventory_2_24px"></com.google.android.material.button.MaterialButton>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnViewPaymentRpt"
+                        android:layout_width="0dp"
+                        android:layout_weight="0.6"
+                        android:layout_height="wrap_content"
+                        android:text="Payment Report"
+                        android:backgroundTint="@color/SeaGreen"
+                        android:drawableLeft="@drawable/money_bag_24px"></com.google.android.material.button.MaterialButton>
+                </LinearLayout>
+
             </LinearLayout>
             <LinearLayout
                 android:layout_width="wrap_content"

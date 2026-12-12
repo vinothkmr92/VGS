@@ -63,6 +63,7 @@ import java.util.stream.Collectors;
 public class HomeFragment extends Fragment implements View.OnClickListener {
 
 
+    boolean hasBills;
     TextView frmDateTextView;
     TextView toDateTextView;
     private Calendar calendar;
@@ -77,6 +78,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
     MaterialCardView creditAmtCard;
     TextView txtViewTotalBills;
     MaterialButton btnViewBills;
+    MaterialButton btnCollRpt;
     AutoCompleteTextView autoCompleteTextView;
     AutoCompleteTextView autoCompleteUserView;
     TextInputLayout txtBranch;
@@ -116,12 +118,14 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
         Context context = getContext();
         View view = inflater.inflate(R.layout.fragment_home, container, false);
         try{
+            hasBills = false;
             chart = view.findViewById(R.id.salesChart);
             frmDateTextView = view.findViewById(R.id.salesrptFrmDate);
             toDateTextView = view.findViewById(R.id.salesrptToDate);
             txtViewTotalAmt = view.findViewById(R.id.totalRevenueAmt);
             txtViewTotalBills = view.findViewById(R.id.billscount);
             btnViewBills = view.findViewById(R.id.btnViewBills);
+            btnCollRpt = view.findViewById(R.id.btnViewPaymentRpt);
             txtViewCashAmt = view.findViewById(R.id.cashAmt);
             txtViewCardAmt = view.findViewById(R.id.cardAmt);
             txtViewUpiAmt = view.findViewById(R.id.upiAmt);
@@ -133,6 +137,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
             frmDateTextView.setOnClickListener(this);
             toDateTextView.setOnClickListener(this);
             btnViewBills.setOnClickListener(this);
+            btnCollRpt.setOnClickListener(this);
             txtBranch.setEnabled(CommonUtil.loggedinUserRoleID>1);
             txtUser.setEnabled(CommonUtil.loggedinUserRoleID>1);
             sharedpreferences = MySharedPreferences.getInstance(requireContext(),MyPREFERENCES);
@@ -421,12 +426,23 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                     todatePickerDialog.show();
                 }
                 break;
+            case R.id.btnViewPaymentRpt:
+                Intent intent = new Intent(requireContext().getApplicationContext(), CollectionRptActivity.class);
+                intent.putExtra("USER",txtUser.getEditText().getText().toString());
+                intent.putExtra("BRANCH",GetSelectedBranchCode());
+                intent.putExtra("FROM_DT",frmDateTextView.getText().toString());
+                intent.putExtra("TO_DT",toDateTextView.getText().toString());
+                startActivity(intent);
+                break;
             case R.id.btnViewBills:
+                if(!hasBills){
+                    showCustomDialog(SnackbarHelper.Type.WARNING,"No Bill Details to Show.",false);
+                }
                 CommonUtil.selectedBarnch = GetSelectedBranch();
                 CommonUtil.frmDate = frmDateTextView.getText().toString();
                 CommonUtil.toDate = toDateTextView.getText().toString();
-                Intent intent = new Intent(requireContext().getApplicationContext(), ViewBillsActivity.class);
-                startActivity(intent);
+                Intent intentt = new Intent(requireContext().getApplicationContext(), ViewBillsActivity.class);
+                startActivity(intentt);
                 break;
         }
     }
@@ -472,8 +488,8 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                 Double cashamts = 0d;
                 Double cardamts = 0d;
                 Double upiamts = 0d;
+                hasBills = r.size()>0;
                 if(r.size()>0){
-                    btnViewBills.setVisibility(View.VISIBLE);
                     txtViewTotalBills.setVisibility(View.VISIBLE);
                     txtViewTotalBills.setText("Total Bills: "+String.valueOf(r.size()));
                     billamts = r.stream().mapToDouble(c->c.Bill_Amount).sum();
@@ -482,7 +498,6 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                     upiamts = r.stream().mapToDouble(c->c.Upi_Amount).sum();
                 }
                 else {
-                    btnViewBills.setVisibility(View.GONE);
                     txtViewTotalBills.setVisibility(View.GONE);
                 }
                 if(cashamts==0 && cardamts ==0 && upiamts==0){
