@@ -54,6 +54,12 @@ public class ReceiptPdfGenerator {
         y += lineHeight;
 
         paint.setTextSize(8f);
+        paint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
+        paint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText(CommonUtil.ReceiptAddress_2, pageWidth / 2f, y, paint);
+        y += lineHeight;
+
+        paint.setTextSize(8f);
         paint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL));
         paint.setTextAlign(Paint.Align.LEFT);
         canvas.drawText("Bill No: " + bD.BillNo, margin, y, paint);
@@ -133,7 +139,7 @@ public class ReceiptPdfGenerator {
         paint.setTextSize(10f);
         paint.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
         paint.setTextAlign(Paint.Align.LEFT);
-        canvas.drawText("Grand Total", margin, y, paint);
+        canvas.drawText("Total Outstanding", margin, y, paint);
 
         paint.setTextAlign(Paint.Align.RIGHT);
         canvas.drawText(String.format("%.2f", grandTotal), pageWidth - margin, y, paint);

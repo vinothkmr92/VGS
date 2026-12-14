@@ -387,6 +387,7 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
                     ArrayList<Branch> branchesforDef = new ArrayList<>();
                     String header = "";
                     String add = "";
+                    String add2 = "";
                     while (rs.next())
                     {
                         Branch br = new Branch();
@@ -397,9 +398,11 @@ public class LoginActivity extends AppCompatActivity implements View.OnClickList
                         isSuccess = true;
                         header = br.getBranch_Name();
                         add = rs.getString("Address_Line1");
+                        add2 = rs.getString("Address_Line2");
                     }
                     CommonUtil.ReceiptHeader = header;
                     CommonUtil.ReceiptAddress = add;
+                    CommonUtil.ReceiptAddress_2 = add2;
                     CommonUtil.branchList = branches;
                     sharedpreferences.setList(BRANCHES,branchesforDef);
 

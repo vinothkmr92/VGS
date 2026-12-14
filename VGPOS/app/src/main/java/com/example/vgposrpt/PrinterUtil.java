@@ -202,6 +202,7 @@ public class PrinterUtil {
         String dateStr = format.format(billDetail.billDate);
         posPtr.printNormal(ESC+"|cA"+ESC+"|2C"+CommonUtil.ReceiptHeader+"\r\n");
         posPtr.printNormal(ESC+"|cA"+CommonUtil.ReceiptAddress+"\r\n");
+        posPtr.printNormal(ESC+"|cA"+CommonUtil.ReceiptAddress_2+"\r\n");
         posPtr.printNormal("\n");
         posPtr.printNormal(ESC+"|lABILL NO  : "+ billDetail.BillNo+"\n");
         if(!billDetail.billUser.isEmpty()){
@@ -370,6 +371,7 @@ public class PrinterUtil {
         DecimalFormat formater = new DecimalFormat("#.###");
         posPtr.printNormal(ESC+"|cA"+ESC+"|2C"+CommonUtil.ReceiptHeader+"\r\n");
         posPtr.printNormal(ESC+"|cA"+CommonUtil.ReceiptAddress+"\r\n");
+        posPtr.printNormal(ESC+"|cA"+CommonUtil.ReceiptAddress_2+"\r\n");
         posPtr.printNormal("\n");
         posPtr.printNormal(ESC+"|lABILL NO  : "+billDetail.BillNo+"\n");
         if(!billDetail.billUser.isEmpty()){

@@ -271,7 +271,7 @@ public class ReportFragment extends Fragment implements View.OnClickListener {
         }
         PieDataSet dataSet = new PieDataSet(pieEntires,"");
         dataSet.setColors(ColorTemplate.MATERIAL_COLORS);
-        Typeface typeface = ResourcesCompat.getFont(getContext(), R.font.orienta);
+        Typeface typeface = Typeface.create(Typeface.MONOSPACE, Typeface.NORMAL);
         dataSet.setValueTypeface(typeface);
         //dataSet.setDrawValues(false);
         dataSet.setValueTextSize(20);
@@ -309,7 +309,7 @@ public class ReportFragment extends Fragment implements View.OnClickListener {
             pieEntires.add(new PieEntry(amt,cslist.get(i).getCategory()));
         }
         PieDataSet dataSet = new PieDataSet(pieEntires,"");
-        Typeface typeface = ResourcesCompat.getFont(getContext(), R.font.orienta);
+        Typeface typeface = Typeface.create(Typeface.MONOSPACE,Typeface.NORMAL);
         dataSet.setValueTypeface(typeface);
         dataSet.setValueFormatter(new IndianRuppeFormatter());
         dataSet.setColors(ColorTemplate.MATERIAL_COLORS);

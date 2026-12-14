@@ -2,13 +2,17 @@ package com.example.vgposrpt;
 
 import android.app.Dialog;
 import android.app.ProgressDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.icu.text.NumberFormat;
+import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
 
+import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
@@ -933,12 +937,28 @@ public class QuickSaleFragment extends Fragment implements View.OnClickListener 
                         try{
                             ReceiptPdfGenerator gnd = new ReceiptPdfGenerator();
                             File b = gnd.generateThermalPdf(getContext(),billDetails);
+                            Uri pdfUri = FileProvider.getUriForFile(
+                                    getContext(),
+                                    getContext().getPackageName() + ".provider",
+                                    b
+                            );
+                            Intent intent = new Intent(Intent.ACTION_VIEW);
+                            intent.setDataAndType(pdfUri, "application/pdf");
+                            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+                            try {
+                                startActivity(intent);
+                            } catch (ActivityNotFoundException e) {
+                                showCustomDialog(SnackbarHelper.Type.WARNING,"No PDF viewer installed on this device");
+                            }
+
+                            /*
                             String mobileNumber = "";
                             if(billDetails.MemberID>0){
                                 Customer cn = CommonUtil.customers.stream().filter(c->c.MemberID==billDetails.MemberID).findFirst().orElse(null);
                                 mobileNumber = cn!=null ? cn.MobileNumber:"";
                             }
-                            WhatsAppShareHelper.sharePdfToWhatsApp(getContext(),b,!mobileNumber.isEmpty()?"+91"+mobileNumber:"");
+                            WhatsAppShareHelper.sharePdfToWhatsApp(getContext(),b,!mobileNumber.isEmpty()?"+91"+mobileNumber:"");*/
                         }
                         catch (Exception ex){
                             showCustomDialog(SnackbarHelper.Type.ERROR,"Error:"+ex.getMessage());

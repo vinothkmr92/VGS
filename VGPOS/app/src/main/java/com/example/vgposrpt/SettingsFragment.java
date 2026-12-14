@@ -132,13 +132,8 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
     TextInputLayout printeriplayoutkot;
     MaterialCardView rptSizeLayout;
     TextView rptSizeTextView;
-    LinearLayout headerfooterLayout;
-    EditText header;
-    EditText address;
-    EditText footer;
     LinearLayout includemrpLayout;
     SwitchMaterial includeMRP;
-    MaterialCardView printerSettingsView;
     SwitchMaterial multiLang;
     SwitchMaterial enableKot;
     MaterialCardView kotprinteroptions;
@@ -183,16 +178,11 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
             printeriplayoutkot = view.findViewById(R.id.wifiprinterlayoutKot);
             rptSizeLayout = view.findViewById(R.id.rptsizeLayout);
             rptSizeTextView = view.findViewById(R.id.rptsizeTxtView);
-            headerfooterLayout = view.findViewById(R.id.headerfooterLayout);
             isNumericPR = view.findViewById(R.id.isNumericPR);
-            header = view.findViewById(R.id.header);
-            address = view.findViewById(R.id.address);
-            footer = view.findViewById(R.id.footer);
             includemrpLayout = view.findViewById(R.id.mrpLayout);
             includeMRP = view.findViewById(R.id.includeMRP);
             multiLang = view.findViewById(R.id.multilangswitch);
             enableKot = view.findViewById(R.id.enableKot);
-            printerSettingsView = view.findViewById(R.id.printerSettingsCard);
             isMobile = view.findViewById(R.id.isMobile);
             sharedpreferences = MySharedPreferences.getInstance(getContext(),MyPREFERENCES);
             String sqlserver = getContext().getApplicationContext().getString(R.string.SQL_SERVER);
@@ -239,9 +229,6 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
 
             printerIP.setText(sharedpreferences.getString(PRINTER_IP,""));
             printerIPKot.setText(sharedpreferences.getString(PRINTER_IP_KOT,""));
-            header.setText(sharedpreferences.getString(HEADER,""));
-            footer.setText(sharedpreferences.getString(FOOTER,"Thank you visit again."));
-            address.setText(sharedpreferences.getString(ADDRESS,""));
             isMobile.setChecked(sharedpreferences.getString(ISMOBILE,"Y").equalsIgnoreCase("Y"));
             includeMRP.setChecked(sharedpreferences.getString(INCLUDE_MRP,"N").equalsIgnoreCase("Y"));
             multiLang.setChecked(sharedpreferences.getString(MULTI_LANG,"Y").equalsIgnoreCase("Y"));
@@ -262,8 +249,6 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                         printerIP.setVisibility(View.GONE);
                         printer.setVisibility(View.GONE);
                         printeriplayout.setVisibility(View.GONE);
-                        headerfooterLayout.setVisibility(View.GONE);
-                        printerSettingsView.setVisibility(View.GONE);
                     }
                     rptSizeLayout.setVisibility((printerOptionNone.isChecked() || printerOptionNoneKot.isChecked())?View.VISIBLE:View.GONE);
                     rptSizeTextView.setVisibility((printerOptionNone.isChecked() || printerOptionNoneKot.isChecked())?View.VISIBLE:View.GONE);
@@ -280,8 +265,6 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                         printerIPKot.setVisibility(View.GONE);
                         printerkot.setVisibility(View.GONE);
                         printeriplayoutkot.setVisibility(View.GONE);
-                        headerfooterLayout.setVisibility(View.GONE);
-                        printerSettingsView.setVisibility(View.GONE);
                     }
                     rptSizeLayout.setVisibility((printerOptionNone.isChecked() || printerOptionNoneKot.isChecked())?View.VISIBLE:View.GONE);
                     rptSizeTextView.setVisibility((printerOptionNone.isChecked() || printerOptionNoneKot.isChecked())?View.VISIBLE:View.GONE);
@@ -297,8 +280,6 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                         printerOptionUsb.setChecked(false);
                         usbprinter.setVisibility(View.GONE);
                         printer.setVisibility(View.GONE);
-                        headerfooterLayout.setVisibility(View.VISIBLE);
-                        printerSettingsView.setVisibility(View.VISIBLE);
                     }
                     printerIP.setVisibility(isChecked ? View.VISIBLE:View.GONE);
                     printeriplayout.setVisibility(isChecked?View.VISIBLE:View.GONE);
@@ -315,8 +296,6 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                         printerOptionUsbkot.setChecked(false);
                         usbprinterkot.setVisibility(View.GONE);
                         printerkot.setVisibility(View.GONE);
-                        headerfooterLayout.setVisibility(View.VISIBLE);
-                        printerSettingsView.setVisibility(View.VISIBLE);
                     }
                     printerIPKot.setVisibility(isChecked ? View.VISIBLE:View.GONE);
                     printeriplayoutkot.setVisibility(isChecked?View.VISIBLE:View.GONE);
@@ -334,8 +313,6 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                         usbprinter.setVisibility(View.GONE);
                         printerIP.setVisibility(View.GONE);
                         printeriplayout.setVisibility(View.GONE);
-                        headerfooterLayout.setVisibility(View.VISIBLE);
-                        printerSettingsView.setVisibility(View.VISIBLE);
                     }
                     printer.setVisibility(isChecked ? View.VISIBLE:View.GONE);
                     rptSizeLayout.setVisibility((printerOptionNone.isChecked() || printerOptionNoneKot.isChecked())?View.VISIBLE:View.GONE);
@@ -352,8 +329,6 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                         usbprinterkot.setVisibility(View.GONE);
                         printerIPKot.setVisibility(View.GONE);
                         printeriplayoutkot.setVisibility(View.GONE);
-                        headerfooterLayout.setVisibility(View.VISIBLE);
-                        printerSettingsView.setVisibility(View.VISIBLE);
                     }
                     printerkot.setVisibility(isChecked ? View.VISIBLE:View.GONE);
                     rptSizeLayout.setVisibility((printerOptionNone.isChecked() || printerOptionNoneKot.isChecked())?View.VISIBLE:View.GONE);
@@ -370,8 +345,6 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                         printer.setVisibility(View.GONE);
                         printerIP.setVisibility(View.GONE);
                         printeriplayout.setVisibility(View.GONE);
-                        headerfooterLayout.setVisibility(View.VISIBLE);
-                        printerSettingsView.setVisibility(View.VISIBLE);
                     }
                     usbprinter.setVisibility(isChecked ? View.VISIBLE:View.GONE);
                     rptSizeLayout.setVisibility((printerOptionNone.isChecked() || printerOptionNoneKot.isChecked())?View.VISIBLE:View.GONE);
@@ -388,8 +361,6 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                         printerkot.setVisibility(View.GONE);
                         printerIPKot.setVisibility(View.GONE);
                         printeriplayoutkot.setVisibility(View.GONE);
-                        headerfooterLayout.setVisibility(View.VISIBLE);
-                        printerSettingsView.setVisibility(View.VISIBLE);
                     }
                     usbprinterkot.setVisibility(isChecked ? View.VISIBLE:View.GONE);
                     rptSizeLayout.setVisibility((printerOptionNone.isChecked() || printerOptionNoneKot.isChecked())?View.VISIBLE:View.GONE);
@@ -441,8 +412,6 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
                     printerOptionUsbkot.setChecked(true);
                     break;
             }
-            headerfooterLayout.setVisibility(printerOptionNone.isChecked()?View.GONE:View.VISIBLE);
-            printerSettingsView.setVisibility((printerOptionNone.isChecked() || printerOptionNoneKot.isChecked())?View.GONE:View.VISIBLE);
             rptSizeLayout.setVisibility((printerOptionNone.isChecked() || printerOptionNoneKot.isChecked())?View.VISIBLE:View.GONE);
             rptSizeTextView.setVisibility((printerOptionNone.isChecked() || printerOptionNoneKot.isChecked())?View.VISIBLE:View.GONE);
             printerIP.setVisibility(printerOptionWifi.isChecked() ? View.VISIBLE:View.GONE);
@@ -639,9 +608,7 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
         }
         String printerip = printerIP.getText().toString();
         String printeripkot = printerIPKot.getText().toString();
-        String headerMsg = header.getText().toString();
-        String addressMsg = address.getText().toString();
-        String footerMsg = footer.getText().toString();
+        String footerMsg = "Thank you visit again.";
 
         if(hostname.isEmpty()){
             hostname = getContext().getApplicationContext().getString(R.string.SQL_SERVER);
@@ -666,8 +633,6 @@ public class SettingsFragment extends Fragment implements View.OnClickListener {
             sharedpreferences.putString(PRINTOPTION_KOT,printerOptionKot);
             sharedpreferences.putString(ENABLEKOT,enableKot.isChecked()?"Y":"N");
             sharedpreferences.putString(RECEIPTSIZE,receiptSize);
-            sharedpreferences.putString(HEADER,headerMsg);
-            sharedpreferences.putString(ADDRESS,addressMsg);
             sharedpreferences.putString(FOOTER,footerMsg);
             sharedpreferences.putString(INCLUDE_MRP,includeMRP.isChecked()?"Y":"N");
             sharedpreferences.putString(MULTI_LANG,multiLang.isChecked()?"Y":"N");

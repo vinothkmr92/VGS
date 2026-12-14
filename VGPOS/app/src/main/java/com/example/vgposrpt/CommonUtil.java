@@ -34,6 +34,7 @@ public class CommonUtil {
     public static String ReceiptHeader = "";
     public static String ReceiptFooter = "";
     public static String ReceiptAddress = "";
+    public static String ReceiptAddress_2 = "";
     public static Boolean includeMRP= false;
     public static Boolean MultiLang = false;
     public static Integer kotNo=1;
