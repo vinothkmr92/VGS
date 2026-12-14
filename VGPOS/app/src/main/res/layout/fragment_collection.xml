@@ -52,31 +52,40 @@
                 android:layout_width="fill_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:padding="5dp">
+            <LinearLayout
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/Red"
+                android:orientation="horizontal"
                 android:padding="5dp"
                 >
                 <TextView
-                    android:layout_width="fill_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_width="0dp"
+                    android:layout_weight="0.3"
+                    android:layout_height="match_parent"
                     android:text="Outstanding Amount"
-                    android:textColor="@color/BlueViolet"
-                    android:textStyle="bold"
-                    android:textAlignment="center">
+                    android:textColor="@color/White"
+                    android:textStyle="bold">
                 </TextView>
 
                 <TextView
-                    android:layout_width="fill_parent"
+                    android:layout_width="0dp"
+                    android:layout_weight="0.7"
                     android:layout_height="wrap_content"
                     android:text="0"
                     android:id="@+id/outAmt"
-                    android:textColor="@color/Red"
+                    android:textColor="@color/white"
                     android:textStyle="bold"
                     android:textSize="35dp"
                     android:textAlignment="center">
                 </TextView>
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="right">
+
+                </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="right">
                 <com.google.android.material.button.MaterialButton
 
                     android:id="@+id/btnPay"
@@ -89,9 +98,8 @@
                     android:textColor="@color/White"
                     android:foreground="?android:attr/selectableItemBackground"
                     ></com.google.android.material.button.MaterialButton>
-
-                </LinearLayout>
-                </LinearLayout>
+            </LinearLayout>
+            </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
     <ScrollView

@@ -20,37 +20,39 @@
                android:layout_height="wrap_content"
                android:padding="10dp"
                android:orientation="vertical">
+               <com.google.android.material.card.MaterialCardView
+                   android:layout_width="match_parent"
+                   android:layout_height="wrap_content"
+                   android:layout_margin="8dp"
+                   app:cardCornerRadius="10dp"
+                   app:cardElevation="10dp"
+                   >
            <LinearLayout
                android:layout_width="fill_parent"
                android:layout_height="wrap_content"
+               android:padding="5dp"
                android:background="@color/Coral">
                <TextView
-                   android:layout_width="0dp"
-                   android:layout_weight="0.3"
+                   android:id="@+id/paidAmt"
+                   android:layout_width="fill_parent"
                    android:layout_height="wrap_content"
-                   android:textColor="@color/White"
-                   android:textSize="15dp"
-                   android:text="Date"></TextView>
-               <TextView
-                   android:id="@+id/paidDate"
-                   android:layout_width="0dp"
-                   android:layout_weight="0.5"
-                   android:layout_height="wrap_content"
-                   android:textColor="@color/White"
-                   android:textSize="20dp"
+                   android:textColor="@color/white"
+                   android:textSize="25dp"
                    android:textStyle="bold"
-                   android:text="04-DEC-2026 09:56 PM"></TextView>
+                   android:textAlignment="center"
+                   android:text="8,909"></TextView>
            </LinearLayout>
+               </com.google.android.material.card.MaterialCardView>
                <LinearLayout
                    android:layout_width="fill_parent"
                    android:layout_height="wrap_content">
                    <TextView
                        android:layout_width="0dp"
                        android:layout_weight="0.3"
-                       android:layout_height="wrap_content"
+                       android:layout_height="match_parent"
                        android:textColor="@color/Black"
                        android:textSize="15dp"
-                       android:text="Mode"></TextView>
+                       android:text="Payment Mode"></TextView>
                    <TextView
                        android:id="@+id/paymentMode"
                        android:layout_width="0dp"
@@ -67,19 +69,18 @@
                    <TextView
                        android:layout_width="0dp"
                        android:layout_weight="0.3"
-                       android:layout_height="wrap_content"
+                       android:layout_height="match_parent"
                        android:textColor="@color/Black"
                        android:textSize="15dp"
-                       android:text="Amount"></TextView>
+                       android:text="Date"></TextView>
                    <TextView
-                       android:id="@+id/paidAmt"
+                       android:id="@+id/paidDate"
                        android:layout_width="0dp"
                        android:layout_weight="0.5"
                        android:layout_height="wrap_content"
-                       android:textColor="@color/DodgerBlue"
-                       android:textSize="25dp"
-                       android:textStyle="bold"
-                       android:text="8,909"></TextView>
+                       android:textColor="@color/Black"
+                       android:textSize="15dp"
+                       android:text="04-DEC-2026 09:56 PM"></TextView>
                </LinearLayout>
            </LinearLayout>
        </com.google.android.material.card.MaterialCardView>

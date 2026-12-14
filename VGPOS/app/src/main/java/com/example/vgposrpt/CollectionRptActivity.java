@@ -183,7 +183,7 @@ public class CollectionRptActivity extends AppCompatActivity {
                     ArrayList<MemberPayment> mpls = new ArrayList<>();
                     String query = String.format("SELECT M.FirstName,MP.*  FROM Members_PaymentDetails MP,Members M WHERE MP.Member_ID = M.MEMBER_ID AND CAST(MP.Payment_Date AS DATE) BETWEEN '%s' AND '%s' AND MP.BRANCH_CODE=%d ",fromDt,toDate,branchCode);
                     if(!selectedUsr.equals("ALL")){
-                        query = query+" AND MP.UPDATED_USER='"+user+"' ";
+                        query = query+" AND UPPER(MP.UPDATED_USER)='"+user.toUpperCase()+"' ";
                     }
                     query = query+" ORDER BY Payment_Date DESC ";
                     Statement stmt = con.createStatement();

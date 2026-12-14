@@ -261,7 +261,7 @@ public class PrinterUtil {
         String mrptotalStr = formatter.format(mrpTotalAmt).replace(symbol,symbol+" ");
         discountAmt = mrpTotalAmt-totalAmt;
         String discountAmtStr = formatter.format(discountAmt).replace(symbol,symbol+" ");
-        String txttotal = "Grand Total  "+totalamt+"   ";
+        String txttotal = "Total Outstanding  "+totalamt+"   ";
         String mrptxt = "MRP Total  "+mrptotalStr;
         String discountTxt = "Discount Amt  "+discountAmtStr;
         posPtr.lineFeed(1);
@@ -274,21 +274,22 @@ public class PrinterUtil {
         }*/
 
         posPtr.lineFeed(1);
-        if(billDetail.OutStandingAmt>0){
-            NumberFormat decimalFormatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-            decimalFormatter.setMaximumFractionDigits(0);
-            String symbo = decimalFormatter.getCurrency().getSymbol();
-            String billamtstr = decimalFormatter.format(billAmount).replace(symbo,"");
-            posPtr.printNormal(ESC+"|rABill Amount: "+billamtstr);
-            posPtr.printNormal("\n");
-            Double paidAmt = billDetail.CashAmt+billDetail.CardAmt+billDetail.UpiAmt;
-            Double pendingonBill = billAmount-paidAmt;
-            Double balance = billDetail.OutStandingAmt-pendingonBill;
-            Double balAmt = balance;
-            String balAmtStr = decimalFormatter.format(balAmt).replace(symbo,"");
-            posPtr.printNormal(ESC+"|rABalance: "+balAmtStr);
-            posPtr.printNormal("\n");
+        NumberFormat decimalFormatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+        decimalFormatter.setMaximumFractionDigits(0);
+        String symbo = decimalFormatter.getCurrency().getSymbol();
+        String billamtstr = decimalFormatter.format(billAmount).replace(symbo,"");
+        posPtr.printNormal(ESC+"|rABill Amount: "+billamtstr);
+        posPtr.printNormal("\n");
+        Double paidAmt = billDetail.CashAmt+billDetail.CardAmt+billDetail.UpiAmt;
+        Double pendingonBill = billAmount-paidAmt;
+        Double balance = billDetail.OutStandingAmt-pendingonBill;
+        Double balAmt =  balance;
+        String balAmtStr = decimalFormatter.format(balAmt).replace(symbo,"");
+        if (balAmtStr.equals("-0.00") || balAmtStr.equals("-0")) {
+            balAmtStr = balAmtStr.replace("-", "");
         }
+        posPtr.printNormal(ESC+"|rABalance: "+balAmtStr);
+        posPtr.printNormal("\n");
         Bitmap bp = getTextAsImage(txttotal,30, Layout.Alignment.ALIGN_OPPOSITE);
         if(bp!=null){
             posPtr.printBitmap(bp,2);
