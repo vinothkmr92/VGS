@@ -48,10 +48,10 @@
       </SelectionState>
       <SelectionState runConfigName="main">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-07-18T07:36:55.627930300Z">
+        <DropdownSelection timestamp="2026-12-23T08:01:44.025190600Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="PhysicalDevice" identifier="serial=V30523CA20688" />
+              <DeviceId pluginId="Wireless" identifier="serviceName=adb-RZCY90EVTEZ-D0ub5w" />
             </handle>
           </Target>
         </DropdownSelection>

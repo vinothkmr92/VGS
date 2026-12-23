@@ -181,26 +181,19 @@ public class CollectionRptActivity extends AppCompatActivity {
                     error = "Database Connection Failed";
                 } else {
                     ArrayList<MemberPayment> mpls = new ArrayList<>();
-                    String query = String.format("SELECT M.FirstName,MP.*  FROM Members_PaymentDetails MP,Members M WHERE MP.Member_ID = M.MEMBER_ID AND CAST(MP.Payment_Date AS DATE) BETWEEN '%s' AND '%s' AND MP.BRANCH_CODE=%d ",fromDt,toDate,branchCode);
+                    String query = String.format("SELECT M.FIRSTNAME AS MEMBERNAME,DATETRUNC(MINUTE, MP.payment_date) AS PaymentDate,SUM(MP.amount) AS TotalAmount,MAX(MP.payment_mode) AS PaymentMode,MAX(MP.RECEIVED_BY) AS RECEIVEDBY FROM  Members_PaymentDetails MP,MEMBERS M where M.Member_ID=MP.Member_ID AND CAST(MP.Payment_Date AS DATE) BETWEEN '%s' AND '%s' AND MP.BRANCH_CODE=%d ",fromDt,toDate,branchCode);
                     if(!selectedUsr.equals("ALL")){
                         query = query+" AND UPPER(MP.UPDATED_USER)='"+user.toUpperCase()+"' ";
                     }
-                    query = query+" ORDER BY Payment_Date DESC ";
+                    query = query+" GROUP BY DATETRUNC(MINUTE, MP.payment_date),M.FIRSTNAME ORDER BY PaymentDate desc ";
                     Statement stmt = con.createStatement();
                     ResultSet rs = stmt.executeQuery(query);
                     while (rs.next()){
                         MemberPayment mp = new MemberPayment();
-                        mp.MemberID = rs.getInt("MEMBER_ID");
-                        mp.AmountPaid = rs.getDouble("AMOUNT");
-                        mp.PaymentMode = rs.getString("PAYMENT_MODE");
-                        mp.BranchCode = rs.getInt("BRANCH_CODE");
-                        mp.PaymentID = rs.getInt("PAYMENT_ID");
-                        mp.BillDate = rs.getTimestamp("BILL_DATE");
-                        mp.BillNo = rs.getInt("BILL_NO");
-                        mp.CounterID = rs.getString("COUNTER_ID");
-                        mp.PaymentDate = rs.getTimestamp("PAYMENT_DATE");
-                        mp.ReceivedBy = rs.getString("RECEIVED_BY");
-                        mp.MemberName = rs.getString("FIRSTNAME");
+                        mp.AmountPaid = rs.getDouble("TotalAmount");
+                        mp.PaymentMode = rs.getString("PaymentMode");
+                        mp.PaymentDate = rs.getTimestamp("PaymentDate");
+                        mp.MemberName = rs.getString("MEMBERNAME");
                         mpls.add(mp);
                     }
                     paymentsHist = mpls;

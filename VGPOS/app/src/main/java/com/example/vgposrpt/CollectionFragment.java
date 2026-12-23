@@ -347,21 +347,16 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
         public ArrayList<MemberPayment> GetPayments(Integer memberID){
             ArrayList<MemberPayment> mpls = new ArrayList<>();
             try{
-                String query = String.format("SELECT * FROM Members_PaymentDetails WHERE Member_ID=%d ORDER BY Payment_Date DESC",memberID);
+                String query = String.format("SELECT DATETRUNC(MINUTE, payment_date) AS PaymentDate,SUM(amount) AS TotalAmount,MAX(payment_mode) AS PaymentMode,MAX(RECEIVED_BY) AS RECEIVEDBY FROM  Members_PaymentDetails where member_id=%d GROUP BY DATETRUNC(MINUTE, payment_date) ORDER BY PaymentDate desc;",memberID);
                 Statement stmt = con.createStatement();
                 ResultSet rs = stmt.executeQuery(query);
                 while (rs.next()){
                     MemberPayment mp = new MemberPayment();
                     mp.MemberID = memberID;
-                    mp.AmountPaid = rs.getDouble("AMOUNT");
-                    mp.PaymentMode = rs.getString("PAYMENT_MODE");
-                    mp.BranchCode = rs.getInt("BRANCH_CODE");
-                    mp.PaymentID = rs.getInt("PAYMENT_ID");
-                    mp.BillDate = rs.getTimestamp("BILL_DATE");
-                    mp.BillNo = rs.getInt("BILL_NO");
-                    mp.CounterID = rs.getString("COUNTER_ID");
-                    mp.PaymentDate = rs.getTimestamp("PAYMENT_DATE");
-                    mp.ReceivedBy = rs.getString("RECEIVED_BY");
+                    mp.AmountPaid = rs.getDouble("TotalAmount");
+                    mp.PaymentMode = rs.getString("PaymentMode");
+                    mp.PaymentDate = rs.getTimestamp("PaymentDate");
+                    mp.ReceivedBy = rs.getString("RECEIVEDBY");
                     mpls.add(mp);
                 }
                 rs.close();
@@ -627,7 +622,8 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                 Statement stmt = con.createStatement();
                 SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd HH:mm");
                 String billDate = formatter.format(mp.BillDate);
-                String query = "INSERT INTO MEMBERS_PAYMENTDETAILS (PAYMENT_ID,BILL_NO,BILL_DATE,COUNTER_ID,MEMBER_ID,PAYMENT_DATE,AMOUNT,PAYMENT_MODE,RECEIVED_BY,UPDATED_USER,BRANCH_CODE) VALUES ("+mp.PaymentID+","+mp.BillNo+",'"+billDate+"','"+mp.CounterID+"',"+mp.MemberID+",GETDATE(),"+mp.AmountPaid+",'"+mp.PaymentMode+"','"+mp.ReceivedBy+"','"+mp.ReceivedBy+"',"+mp.BranchCode+")";
+                String paymentDate = formatter.format(mp.PaymentDate);
+                String query = "INSERT INTO MEMBERS_PAYMENTDETAILS (PAYMENT_ID,BILL_NO,BILL_DATE,COUNTER_ID,MEMBER_ID,PAYMENT_DATE,AMOUNT,PAYMENT_MODE,RECEIVED_BY,UPDATED_USER,BRANCH_CODE) VALUES ("+mp.PaymentID+","+mp.BillNo+",'"+billDate+"','"+mp.CounterID+"',"+mp.MemberID+",'"+paymentDate+"',"+mp.AmountPaid+",'"+mp.PaymentMode+"','"+mp.ReceivedBy+"','"+mp.ReceivedBy+"',"+mp.BranchCode+")";
                 stmt.execute(query);
                 updated = stmt.getUpdateCount()>0;
                 stmt.close();
@@ -667,6 +663,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                     memID = mp.MemberID;
                     List<PendingSaleDetails> psdList = GetPendingSale(mp.MemberID,mp.BranchCode);
                     double currentExcesAmt = mp.AmountPaid;
+                    Date paymentDt = new Date();
                     for(int i=0;i<psdList.size();i++){
                         PendingSaleDetails psd = psdList.get(i);
                         if(currentExcesAmt>0){
@@ -682,6 +679,7 @@ public class CollectionFragment extends Fragment implements View.OnClickListener
                             m.CounterID = psd.Counter_ID;
                             m.BillNo = psd.Bill_No;
                             m.BillDate = psd.Bill_Date;
+                            m.PaymentDate = paymentDt;
                             isSuccess = UpdateMemberPayment(m);
                             Statement stm = con.createStatement();
                             stm.execute("UPDATE Members SET PENDING_AMT = P.BAL FROM (SELECT MEMBER_ID,ROUND(SUM(BILL_AMMOUNT-(BILL_AMMOUNT*(DISCOUNT/100))) -(SUM(CASH_RECEIVED)+SUM(CARD_RECEIVED)+SUM(COUPON_RECEIVED)+SUM(POINTS_AMOUNT)+SUM(SaleReturn_Amount)),2) BAL FROM SALE WHERE BILL_STATUS='CLOSE'  GROUP BY Member_ID) as P where p.Member_ID = Members.Member_ID");

@@ -64,6 +64,7 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -536,6 +537,7 @@ public class SaleReportActivity extends AppCompatActivity implements View.OnClic
         String todt = toDateTextView.getText().toString();
         String waiter  = searchTxtView.getText().toString();
         ArrayList<SaleReport> sal = dbHelper.GetSalesReport(frmdt,todt,waiter,delReportCheckBox.isChecked());
+        sal.sort(Comparator.comparing(SaleReport::getBillDt).reversed());
         return sal;
     }
     public static Float convertToFloat(double doubleValue) {

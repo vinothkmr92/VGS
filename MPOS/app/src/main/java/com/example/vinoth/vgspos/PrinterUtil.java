@@ -455,7 +455,7 @@ public class PrinterUtil {
         }
         else {
             posPtr.printNormal(ESC+"|bC"+"----------------------------------------------\n");
-            posPtr.printNormal(ESC+"|bC"+ESC+"|1C"+"ITEM NAME             QTY      PRICE    AMOUNT\n");
+            posPtr.printNormal(ESC+"|bC"+ESC+"|1C"+"S.NO ITEM NAME        QTY      PRICE    AMOUNT\n");
             posPtr.printNormal(ESC+"|bC"+"----------------------------------------------\n");
         }
 
@@ -463,7 +463,10 @@ public class PrinterUtil {
         double billAmt = 0d;
         posPtr.setAlignment(0);
         for(int k=0;k<rcptData.itemsCarts.size();k++){
-            String name = rcptData.itemsCarts.get(k).getItem_Name();
+            int sno = k+1;
+            String snostr = String.valueOf(sno);
+            snostr = StringUtils.rightPad(snostr,5);
+            String name = snostr + rcptData.itemsCarts.get(k).getItem_Name();
             String qty = formater.format(rcptData.itemsCarts.get(k).getQty());
             String price = formater.format(rcptData.itemsCarts.get(k).getPrice());
             Double amt = rcptData.itemsCarts.get(k).getPrice()*rcptData.itemsCarts.get(k).getQty();
@@ -472,7 +475,7 @@ public class PrinterUtil {
             String line = "";
             int prLenght3inch = 22;
             int prLenght2inch = 12;
-            int qtpadmultipline3inch = 25;
+            int qtpadmultipline3inch = 23;
             int qtpadmultipline2inch = 15;
             boolean printsameline = false;
             if(Common.RptSize.equals("2")){
@@ -483,6 +486,7 @@ public class PrinterUtil {
                 if(!printsameline && name.length()>33){
                     name = name.substring(0,32);
                 }
+                //qty = printsameline?StringUtils.rightPad(qty,3):StringUtils.leftPad(qty,qtpadmultipline3inch);
                 qty = StringUtils.leftPad(qty,printsameline?3:qtpadmultipline2inch);
                 price = StringUtils.leftPad(price,8);
                 amts = StringUtils.leftPad(amts,9);
@@ -493,10 +497,14 @@ public class PrinterUtil {
                 if(printsameline){
                     name = StringUtils.rightPad(name,prLenght3inch);
                 }
-                if(!printsameline && name.length()>47){
-                    name = name.substring(0,46);
+                if(!printsameline && name.length()>46){
+                    name = name.substring(0,45);
                 }
-                qty = StringUtils.leftPad(qty,printsameline?3:qtpadmultipline3inch);
+                qty = printsameline?StringUtils.rightPad(qty,3):StringUtils.leftPad(qty,qtpadmultipline3inch);
+                //qty = StringUtils.leftPad(qty,printsameline?3:qtpadmultipline3inch);
+                if(!printsameline){
+                    qty=StringUtils.rightPad(qty,qty.length()+2);
+                }
                 price = StringUtils.leftPad(price,11);
                 amts = StringUtils.leftPad(amts,10);
                 line = qty+price+amts+"\n";
