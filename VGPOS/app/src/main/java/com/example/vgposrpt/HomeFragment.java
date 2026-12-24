@@ -293,12 +293,13 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
     public static Float convertToFloat(double doubleValue) {
         return (float) doubleValue;
     }
-    private void setupPieChart(double cashAmt,double cardAmt,double upiAmt){
+    private void setupPieChart(double cashAmt,double cardAmt,double upiAmt,double creditAmt){
 
         List<PieEntry> pieEntires = new ArrayList<>();
         Float cashAmtf = convertToFloat(cashAmt);
         Float cardAmtf = convertToFloat(cardAmt);
         Float upiAmtf = convertToFloat(upiAmt);
+        Float creditAmtf = convertToFloat(creditAmt);
         if(cashAmt>0){
             pieEntires.add(new PieEntry(cashAmtf,"Cash"));
         }
@@ -307,6 +308,9 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
         }
         if(upiAmt>0){
             pieEntires.add(new PieEntry(upiAmtf,"UPI"));
+        }
+        if(creditAmt>0){
+            pieEntires.add(new PieEntry(creditAmtf,"CREDIT"));
         }
         PieDataSet dataSet = new PieDataSet(pieEntires,"");
         dataSet.setColors(ColorTemplate.MATERIAL_COLORS);
@@ -488,6 +492,7 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                 Double cashamts = 0d;
                 Double cardamts = 0d;
                 Double upiamts = 0d;
+                Double credit=0d;
                 hasBills = r.size()>0;
                 if(r.size()>0){
                     txtViewTotalBills.setVisibility(View.VISIBLE);
@@ -496,19 +501,19 @@ public class HomeFragment extends Fragment implements View.OnClickListener {
                     cashamts = r.stream().mapToDouble(c->c.Cash_Amount).sum();
                     cardamts = r.stream().mapToDouble(c->c.Card_Amount).sum();
                     upiamts = r.stream().mapToDouble(c->c.Upi_Amount).sum();
+                    credit = billamts-cashamts-cardamts-upiamts;
                 }
                 else {
                     txtViewTotalBills.setVisibility(View.GONE);
                 }
-                if(cashamts==0 && cardamts ==0 && upiamts==0){
+                if(cashamts==0 && cardamts ==0 && upiamts==0 && credit ==0){
                     chart.setVisibility(View.GONE);
                 }
                 else {
                     chart.setVisibility(View.VISIBLE);
-                    setupPieChart(cashamts,cardamts,upiamts);
+                    setupPieChart(cashamts,cardamts,upiamts,credit);
                 }
                 CommonUtil.totalRevenueAmt = billamts;
-                Double credit = billamts-cashamts-cardamts-upiamts;
                 NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
                 formatter.setMaximumFractionDigits(0);
                 String symbol = formatter.getCurrency().getSymbol();
